@@ -1,0 +1,376 @@
+{
+  "meta": {
+    "horizons": [
+      1,
+      3,
+      6,
+      12
+    ],
+    "features": 73,
+    "models": [
+      "RF",
+      "HGB",
+      "持续性(-speed_lag1)"
+    ],
+    "split": "expanding window, 3 folds, non-overlapping test blocks"
+  },
+  "folds": {
+    "F1 跨期2019冬": {
+      "meta": {
+        "trainEnd": "2019-01-15",
+        "testStart": "2019-01-15",
+        "testEnd": "2019-03-01",
+        "trainRows": 135171,
+        "testRows": 72758
+      },
+      "horizons": {
+        "1": {
+          "positiveRate": 0.1206,
+          "n": 71292,
+          "持续性(-speed_lag1)": {
+            "auc": 0.8553,
+            "prAuc": 0.4592,
+            "brier": 0.095,
+            "n": 70053,
+            "positiveRate": 0.1207
+          },
+          "RF": {
+            "auc": 0.9726,
+            "prAuc": 0.8605,
+            "brier": 0.0401,
+            "n": 71292,
+            "positiveRate": 0.1206,
+            "seconds": 9.0
+          },
+          "HGB": {
+            "auc": 0.9407,
+            "prAuc": 0.8378,
+            "brier": 0.0419,
+            "n": 71292,
+            "positiveRate": 0.1206,
+            "seconds": 4.9
+          }
+        },
+        "3": {
+          "positiveRate": 0.1157,
+          "n": 72758,
+          "持续性(-speed_lag1)": {
+            "auc": 0.7252,
+            "prAuc": 0.2217,
+            "brier": 0.1434,
+            "n": 71300,
+            "positiveRate": 0.1144
+          },
+          "RF": {
+            "auc": 0.9493,
+            "prAuc": 0.7921,
+            "brier": 0.0467,
+            "n": 72758,
+            "positiveRate": 0.1157,
+            "seconds": 7.5
+          },
+          "HGB": {
+            "auc": 0.9241,
+            "prAuc": 0.7783,
+            "brier": 0.0493,
+            "n": 72758,
+            "positiveRate": 0.1157,
+            "seconds": 5.4
+          }
+        },
+        "6": {
+          "positiveRate": 0.1108,
+          "n": 72758,
+          "持续性(-speed_lag1)": {
+            "auc": 0.6555,
+            "prAuc": 0.1562,
+            "brier": 0.1657,
+            "n": 71300,
+            "positiveRate": 0.1099
+          },
+          "RF": {
+            "auc": 0.9392,
+            "prAuc": 0.7773,
+            "brier": 0.0462,
+            "n": 72758,
+            "positiveRate": 0.1108,
+            "seconds": 8.9
+          },
+          "HGB": {
+            "auc": 0.9195,
+            "prAuc": 0.7514,
+            "brier": 0.0505,
+            "n": 72758,
+            "positiveRate": 0.1108,
+            "seconds": 7.2
+          }
+        },
+        "12": {
+          "positiveRate": 0.1112,
+          "n": 72758,
+          "持续性(-speed_lag1)": {
+            "auc": 0.5353,
+            "prAuc": 0.1098,
+            "brier": 0.1884,
+            "n": 71300,
+            "positiveRate": 0.11
+          },
+          "RF": {
+            "auc": 0.9255,
+            "prAuc": 0.7466,
+            "brier": 0.0495,
+            "n": 72758,
+            "positiveRate": 0.1112,
+            "seconds": 8.2
+          },
+          "HGB": {
+            "auc": 0.9217,
+            "prAuc": 0.7529,
+            "brier": 0.0491,
+            "n": 72758,
+            "positiveRate": 0.1112,
+            "seconds": 6.0
+          }
+        }
+      }
+    },
+    "F2 域内2019-20初": {
+      "meta": {
+        "trainEnd": "2019-05-01",
+        "testStart": "2019-11-01",
+        "testEnd": "2020-01-01",
+        "trainRows": 314866,
+        "testRows": 117173
+      },
+      "horizons": {
+        "1": {
+          "positiveRate": 0.1289,
+          "n": 115123,
+          "持续性(-speed_lag1)": {
+            "auc": 0.8781,
+            "prAuc": 0.536,
+            "brier": 0.0924,
+            "n": 113088,
+            "positiveRate": 0.1298
+          },
+          "RF": {
+            "auc": 0.9782,
+            "prAuc": 0.8884,
+            "brier": 0.038,
+            "n": 115123,
+            "positiveRate": 0.1289,
+            "seconds": 28.1
+          },
+          "HGB": {
+            "auc": 0.9789,
+            "prAuc": 0.8973,
+            "brier": 0.0356,
+            "n": 115123,
+            "positiveRate": 0.1289,
+            "seconds": 10.6
+          }
+        },
+        "3": {
+          "positiveRate": 0.1261,
+          "n": 117173,
+          "持续性(-speed_lag1)": {
+            "auc": 0.7618,
+            "prAuc": 0.2786,
+            "brier": 0.1447,
+            "n": 115041,
+            "positiveRate": 0.127
+          },
+          "RF": {
+            "auc": 0.9597,
+            "prAuc": 0.8057,
+            "brier": 0.0497,
+            "n": 117173,
+            "positiveRate": 0.1261,
+            "seconds": 27.2
+          },
+          "HGB": {
+            "auc": 0.9553,
+            "prAuc": 0.8026,
+            "brier": 0.0492,
+            "n": 117173,
+            "positiveRate": 0.1261,
+            "seconds": 11.1
+          }
+        },
+        "6": {
+          "positiveRate": 0.1248,
+          "n": 117173,
+          "持续性(-speed_lag1)": {
+            "auc": 0.6701,
+            "prAuc": 0.1839,
+            "brier": 0.1796,
+            "n": 115041,
+            "positiveRate": 0.1252
+          },
+          "RF": {
+            "auc": 0.9548,
+            "prAuc": 0.7965,
+            "brier": 0.0507,
+            "n": 117173,
+            "positiveRate": 0.1248,
+            "seconds": 27.4
+          },
+          "HGB": {
+            "auc": 0.943,
+            "prAuc": 0.777,
+            "brier": 0.0524,
+            "n": 117173,
+            "positiveRate": 0.1248,
+            "seconds": 10.6
+          }
+        },
+        "12": {
+          "positiveRate": 0.1229,
+          "n": 117173,
+          "持续性(-speed_lag1)": {
+            "auc": 0.5588,
+            "prAuc": 0.1325,
+            "brier": 0.1991,
+            "n": 115041,
+            "positiveRate": 0.1227
+          },
+          "RF": {
+            "auc": 0.9615,
+            "prAuc": 0.8058,
+            "brier": 0.0481,
+            "n": 117173,
+            "positiveRate": 0.1229,
+            "seconds": 31.3
+          },
+          "HGB": {
+            "auc": 0.9596,
+            "prAuc": 0.8011,
+            "brier": 0.0482,
+            "n": 117173,
+            "positiveRate": 0.1229,
+            "seconds": 17.1
+          }
+        }
+      }
+    },
+    "F3 滚动2020初": {
+      "meta": {
+        "trainEnd": "2020-01-01",
+        "testStart": "2020-01-01",
+        "testEnd": "2020-03-01",
+        "trainRows": 432108,
+        "testRows": 105097
+      },
+      "horizons": {
+        "1": {
+          "positiveRate": 0.1171,
+          "n": 96799,
+          "持续性(-speed_lag1)": {
+            "auc": 0.8633,
+            "prAuc": 0.4813,
+            "brier": 0.0914,
+            "n": 89638,
+            "positiveRate": 0.1194
+          },
+          "RF": {
+            "auc": 0.9839,
+            "prAuc": 0.9049,
+            "brier": 0.0313,
+            "n": 96799,
+            "positiveRate": 0.1171,
+            "seconds": 47.4
+          },
+          "HGB": {
+            "auc": 0.9853,
+            "prAuc": 0.9158,
+            "brier": 0.0287,
+            "n": 96799,
+            "positiveRate": 0.1171,
+            "seconds": 13.2
+          }
+        },
+        "3": {
+          "positiveRate": 0.1061,
+          "n": 105097,
+          "持续性(-speed_lag1)": {
+            "auc": 0.7428,
+            "prAuc": 0.225,
+            "brier": 0.1369,
+            "n": 96881,
+            "positiveRate": 0.1075
+          },
+          "RF": {
+            "auc": 0.9736,
+            "prAuc": 0.8199,
+            "brier": 0.0379,
+            "n": 105097,
+            "positiveRate": 0.1061,
+            "seconds": 48.4
+          },
+          "HGB": {
+            "auc": 0.9741,
+            "prAuc": 0.8196,
+            "brier": 0.0368,
+            "n": 105097,
+            "positiveRate": 0.1061,
+            "seconds": 17.6
+          }
+        },
+        "6": {
+          "positiveRate": 0.1036,
+          "n": 105097,
+          "持续性(-speed_lag1)": {
+            "auc": 0.6778,
+            "prAuc": 0.1615,
+            "brier": 0.1577,
+            "n": 96881,
+            "positiveRate": 0.1046
+          },
+          "RF": {
+            "auc": 0.9717,
+            "prAuc": 0.8077,
+            "brier": 0.0381,
+            "n": 105097,
+            "positiveRate": 0.1036,
+            "seconds": 40.8
+          },
+          "HGB": {
+            "auc": 0.9723,
+            "prAuc": 0.8034,
+            "brier": 0.0376,
+            "n": 105097,
+            "positiveRate": 0.1036,
+            "seconds": 16.8
+          }
+        },
+        "12": {
+          "positiveRate": 0.104,
+          "n": 105097,
+          "持续性(-speed_lag1)": {
+            "auc": 0.5703,
+            "prAuc": 0.1175,
+            "brier": 0.1725,
+            "n": 96881,
+            "positiveRate": 0.1035
+          },
+          "RF": {
+            "auc": 0.9678,
+            "prAuc": 0.7826,
+            "brier": 0.0408,
+            "n": 105097,
+            "positiveRate": 0.104,
+            "seconds": 45.1
+          },
+          "HGB": {
+            "auc": 0.9705,
+            "prAuc": 0.7906,
+            "brier": 0.0387,
+            "n": 105097,
+            "positiveRate": 0.104,
+            "seconds": 20.9
+          }
+        }
+      }
+    }
+  }
+}

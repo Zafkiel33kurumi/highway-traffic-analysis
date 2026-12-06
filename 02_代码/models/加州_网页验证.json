@@ -1,0 +1,12 @@
+{
+ "conditional": {
+  "auc": 0.9002,
+  "brier": 0.0719
+ },
+ "detection": {
+  "auc": 1.0
+ },
+ "incident": {
+  "auc": 0.5051
+ }
+}

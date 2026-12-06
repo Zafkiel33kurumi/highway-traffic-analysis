@@ -1,0 +1,579 @@
+{
+  "benchmarks": {
+    "波特兰·域内": {
+      "meta": {
+        "train": 308546,
+        "test": 168262,
+        "features": 73,
+        "trainCongestion": 0.1188,
+        "testCongestion": 0.1233
+      },
+      "models": {
+        "常数基准": {
+          "auc": 0.5,
+          "prAuc": 0.1233,
+          "brier": 0.1081,
+          "f1": 0.0,
+          "accuracy": 0.8767,
+          "precision": 0.0,
+          "recall": 0.0,
+          "bestF1": 0.219,
+          "seconds": 1.4,
+          "featuresUsed": 73
+        },
+        "逻辑回归": {
+          "auc": 0.9559,
+          "prAuc": 0.8052,
+          "brier": 0.0469,
+          "f1": 0.724,
+          "accuracy": 0.9369,
+          "precision": 0.784,
+          "recall": 0.673,
+          "bestF1": 0.74,
+          "seconds": 3.5,
+          "featuresUsed": 160
+        },
+        "单棵决策树": {
+          "auc": 0.9479,
+          "prAuc": 0.8266,
+          "brier": 0.043,
+          "f1": 0.752,
+          "accuracy": 0.9426,
+          "precision": 0.804,
+          "recall": 0.706,
+          "bestF1": 0.769,
+          "seconds": 14.8,
+          "featuresUsed": 73
+        },
+        "随机森林": {
+          "auc": 0.9785,
+          "prAuc": 0.8835,
+          "brier": 0.037,
+          "f1": 0.765,
+          "accuracy": 0.9479,
+          "precision": 0.861,
+          "recall": 0.689,
+          "bestF1": 0.793,
+          "seconds": 66.2,
+          "featuresUsed": 73
+        },
+        "极端随机树": {
+          "auc": 0.9737,
+          "prAuc": 0.8604,
+          "brier": 0.0413,
+          "f1": 0.735,
+          "accuracy": 0.9424,
+          "precision": 0.848,
+          "recall": 0.649,
+          "bestF1": 0.77,
+          "seconds": 11.3,
+          "featuresUsed": 73
+        },
+        "直方图梯度提升": {
+          "auc": 0.9781,
+          "prAuc": 0.8904,
+          "brier": 0.0353,
+          "f1": 0.789,
+          "accuracy": 0.9516,
+          "precision": 0.853,
+          "recall": 0.734,
+          "bestF1": 0.803,
+          "seconds": 25.9,
+          "featuresUsed": 73
+        },
+        "神经网络 MLP": {
+          "auc": 0.9768,
+          "prAuc": 0.8849,
+          "brier": 0.0358,
+          "f1": 0.797,
+          "accuracy": 0.9514,
+          "precision": 0.823,
+          "recall": 0.773,
+          "bestF1": 0.8,
+          "seconds": 13.2,
+          "featuresUsed": 160
+        }
+      }
+    },
+    "波特兰·跨期2019冬": {
+      "meta": {
+        "train": 132869,
+        "test": 44405,
+        "features": 73,
+        "trainCongestion": 0.106,
+        "testCongestion": 0.1138
+      },
+      "models": {
+        "常数基准": {
+          "auc": 0.5,
+          "prAuc": 0.1138,
+          "brier": 0.1009,
+          "f1": 0.0,
+          "accuracy": 0.8862,
+          "precision": 0.0,
+          "recall": 0.0,
+          "bestF1": 0.204,
+          "seconds": 0.6,
+          "featuresUsed": 73
+        },
+        "逻辑回归": {
+          "auc": 0.9247,
+          "prAuc": 0.782,
+          "brier": 0.0476,
+          "f1": 0.684,
+          "accuracy": 0.9406,
+          "precision": 0.868,
+          "recall": 0.565,
+          "bestF1": 0.728,
+          "seconds": 1.5,
+          "featuresUsed": 155
+        },
+        "单棵决策树": {
+          "auc": 0.921,
+          "prAuc": 0.8023,
+          "brier": 0.0429,
+          "f1": 0.728,
+          "accuracy": 0.9446,
+          "precision": 0.825,
+          "recall": 0.651,
+          "bestF1": 0.746,
+          "seconds": 5.8,
+          "featuresUsed": 73
+        },
+        "随机森林": {
+          "auc": 0.9747,
+          "prAuc": 0.8644,
+          "brier": 0.0376,
+          "f1": 0.745,
+          "accuracy": 0.9489,
+          "precision": 0.862,
+          "recall": 0.656,
+          "bestF1": 0.762,
+          "seconds": 22.6,
+          "featuresUsed": 73
+        },
+        "极端随机树": {
+          "auc": 0.9701,
+          "prAuc": 0.8472,
+          "brier": 0.0404,
+          "f1": 0.722,
+          "accuracy": 0.9455,
+          "precision": 0.86,
+          "recall": 0.622,
+          "bestF1": 0.751,
+          "seconds": 4.3,
+          "featuresUsed": 73
+        },
+        "直方图梯度提升": {
+          "auc": 0.9377,
+          "prAuc": 0.8304,
+          "brier": 0.0399,
+          "f1": 0.76,
+          "accuracy": 0.952,
+          "precision": 0.883,
+          "recall": 0.666,
+          "bestF1": 0.769,
+          "seconds": 11.4,
+          "featuresUsed": 73
+        },
+        "神经网络 MLP": {
+          "auc": 0.9345,
+          "prAuc": 0.832,
+          "brier": 0.0404,
+          "f1": 0.742,
+          "accuracy": 0.9483,
+          "precision": 0.859,
+          "recall": 0.653,
+          "bestF1": 0.766,
+          "seconds": 4.7,
+          "featuresUsed": 155
+        }
+      }
+    },
+    "加州·5分钟传感器": {
+      "meta": {
+        "train": 19600,
+        "test": 8400,
+        "features": 12,
+        "trainCongestion": 0.1543,
+        "testCongestion": 0.1496
+      },
+      "models": {
+        "常数基准": {
+          "auc": 0.5,
+          "prAuc": 0.1496,
+          "brier": 0.1273,
+          "f1": 0.0,
+          "accuracy": 0.8504,
+          "precision": 0.0,
+          "recall": 0.0,
+          "bestF1": 0.26,
+          "seconds": 0.0,
+          "featuresUsed": 12
+        },
+        "逻辑回归": {
+          "auc": 0.9652,
+          "prAuc": 0.8258,
+          "brier": 0.0519,
+          "f1": 0.752,
+          "accuracy": 0.9262,
+          "precision": 0.756,
+          "recall": 0.749,
+          "bestF1": 0.764,
+          "seconds": 0.0,
+          "featuresUsed": 19
+        },
+        "单棵决策树": {
+          "auc": 0.9535,
+          "prAuc": 0.7994,
+          "brier": 0.0551,
+          "f1": 0.736,
+          "accuracy": 0.921,
+          "precision": 0.736,
+          "recall": 0.735,
+          "bestF1": 0.756,
+          "seconds": 0.0,
+          "featuresUsed": 12
+        },
+        "随机森林": {
+          "auc": 0.9636,
+          "prAuc": 0.8234,
+          "brier": 0.0521,
+          "f1": 0.749,
+          "accuracy": 0.9246,
+          "precision": 0.746,
+          "recall": 0.752,
+          "bestF1": 0.761,
+          "seconds": 0.4,
+          "featuresUsed": 12
+        },
+        "极端随机树": {
+          "auc": 0.9625,
+          "prAuc": 0.8183,
+          "brier": 0.0537,
+          "f1": 0.747,
+          "accuracy": 0.9232,
+          "precision": 0.736,
+          "recall": 0.758,
+          "bestF1": 0.76,
+          "seconds": 0.3,
+          "featuresUsed": 12
+        },
+        "直方图梯度提升": {
+          "auc": 0.9624,
+          "prAuc": 0.8187,
+          "brier": 0.0537,
+          "f1": 0.741,
+          "accuracy": 0.9231,
+          "precision": 0.747,
+          "recall": 0.735,
+          "bestF1": 0.749,
+          "seconds": 2.2,
+          "featuresUsed": 12
+        },
+        "神经网络 MLP": {
+          "auc": 0.9593,
+          "prAuc": 0.803,
+          "brier": 0.0563,
+          "f1": 0.715,
+          "accuracy": 0.9217,
+          "precision": 0.784,
+          "recall": 0.658,
+          "bestF1": 0.746,
+          "seconds": 0.6,
+          "featuresUsed": 19
+        }
+      }
+    },
+    "潍坊·路况快照": {
+      "meta": {
+        "train": 146085,
+        "test": 63463,
+        "features": 11,
+        "trainCongestion": 0.1219,
+        "testCongestion": 0.1273
+      },
+      "models": {
+        "常数基准": {
+          "auc": 0.5,
+          "prAuc": 0.1273,
+          "brier": 0.1112,
+          "f1": 0.0,
+          "accuracy": 0.8727,
+          "precision": 0.0,
+          "recall": 0.0,
+          "bestF1": 0.226,
+          "seconds": 0.1,
+          "featuresUsed": 11
+        },
+        "逻辑回归": {
+          "auc": 0.9833,
+          "prAuc": 0.8983,
+          "brier": 0.0317,
+          "f1": 0.832,
+          "accuracy": 0.9592,
+          "precision": 0.875,
+          "recall": 0.792,
+          "bestF1": 0.836,
+          "seconds": 0.3,
+          "featuresUsed": 131
+        },
+        "单棵决策树": {
+          "auc": 0.9828,
+          "prAuc": 0.9276,
+          "brier": 0.0234,
+          "f1": 0.884,
+          "accuracy": 0.9709,
+          "precision": 0.895,
+          "recall": 0.875,
+          "bestF1": 0.887,
+          "seconds": 0.4,
+          "featuresUsed": 11
+        },
+        "随机森林": {
+          "auc": 0.9916,
+          "prAuc": 0.9512,
+          "brier": 0.0218,
+          "f1": 0.889,
+          "accuracy": 0.972,
+          "precision": 0.9,
+          "recall": 0.878,
+          "bestF1": 0.891,
+          "seconds": 2.5,
+          "featuresUsed": 11
+        },
+        "极端随机树": {
+          "auc": 0.9881,
+          "prAuc": 0.9292,
+          "brier": 0.0306,
+          "f1": 0.846,
+          "accuracy": 0.963,
+          "precision": 0.902,
+          "recall": 0.797,
+          "bestF1": 0.864,
+          "seconds": 1.3,
+          "featuresUsed": 11
+        },
+        "直方图梯度提升": {
+          "auc": 0.9922,
+          "prAuc": 0.9558,
+          "brier": 0.0207,
+          "f1": 0.895,
+          "accuracy": 0.9737,
+          "precision": 0.91,
+          "recall": 0.88,
+          "bestF1": 0.897,
+          "seconds": 5.5,
+          "featuresUsed": 11
+        },
+        "神经网络 MLP": {
+          "auc": 0.9833,
+          "prAuc": 0.9108,
+          "brier": 0.0393,
+          "f1": 0.763,
+          "accuracy": 0.9488,
+          "precision": 0.928,
+          "recall": 0.648,
+          "bestF1": 0.829,
+          "seconds": 6.4,
+          "featuresUsed": 131
+        }
+      }
+    },
+    "UCI I-94·高流量代理": {
+      "meta": {
+        "train": 33740,
+        "test": 14464,
+        "features": 12,
+        "trainCongestion": 0.2017,
+        "testCongestion": 0.1963
+      },
+      "models": {
+        "常数基准": {
+          "auc": 0.5,
+          "prAuc": 0.1963,
+          "brier": 0.1578,
+          "f1": 0.0,
+          "accuracy": 0.8037,
+          "precision": 0.0,
+          "recall": 0.0,
+          "bestF1": 0.328,
+          "seconds": 0.0,
+          "featuresUsed": 12
+        },
+        "逻辑回归": {
+          "auc": 0.8289,
+          "prAuc": 0.3949,
+          "brier": 0.128,
+          "f1": 0.263,
+          "accuracy": 0.7419,
+          "precision": 0.299,
+          "recall": 0.234,
+          "bestF1": 0.644,
+          "seconds": 0.0,
+          "featuresUsed": 21
+        },
+        "单棵决策树": {
+          "auc": 0.9798,
+          "prAuc": 0.9161,
+          "brier": 0.0403,
+          "f1": 0.864,
+          "accuracy": 0.9454,
+          "precision": 0.845,
+          "recall": 0.883,
+          "bestF1": 0.87,
+          "seconds": 0.0,
+          "featuresUsed": 12
+        },
+        "随机森林": {
+          "auc": 0.9846,
+          "prAuc": 0.9387,
+          "brier": 0.0391,
+          "f1": 0.873,
+          "accuracy": 0.9485,
+          "precision": 0.843,
+          "recall": 0.906,
+          "bestF1": 0.875,
+          "seconds": 0.4,
+          "featuresUsed": 12
+        },
+        "极端随机树": {
+          "auc": 0.9818,
+          "prAuc": 0.9293,
+          "brier": 0.0443,
+          "f1": 0.865,
+          "accuracy": 0.9458,
+          "precision": 0.847,
+          "recall": 0.883,
+          "bestF1": 0.871,
+          "seconds": 0.3,
+          "featuresUsed": 12
+        },
+        "直方图梯度提升": {
+          "auc": 0.9835,
+          "prAuc": 0.9306,
+          "brier": 0.0404,
+          "f1": 0.865,
+          "accuracy": 0.9445,
+          "precision": 0.827,
+          "recall": 0.907,
+          "bestF1": 0.867,
+          "seconds": 7.0,
+          "featuresUsed": 12
+        },
+        "神经网络 MLP": {
+          "auc": 0.9795,
+          "prAuc": 0.9202,
+          "brier": 0.043,
+          "f1": 0.859,
+          "accuracy": 0.943,
+          "precision": 0.833,
+          "recall": 0.887,
+          "bestF1": 0.863,
+          "seconds": 0.9,
+          "featuresUsed": 21
+        }
+      }
+    }
+  },
+  "summary": {
+    "常数基准": {
+      "avgRank": 7.0,
+      "wins": 0,
+      "meanAuc": 0.5
+    },
+    "逻辑回归": {
+      "avgRank": 4.2,
+      "wins": 1,
+      "meanAuc": 0.9316
+    },
+    "单棵决策树": {
+      "avgRank": 5.6,
+      "wins": 0,
+      "meanAuc": 0.957
+    },
+    "随机森林": {
+      "avgRank": 1.4,
+      "wins": 3,
+      "meanAuc": 0.9786
+    },
+    "极端随机树": {
+      "avgRank": 3.0,
+      "wins": 0,
+      "meanAuc": 0.9752
+    },
+    "直方图梯度提升": {
+      "avgRank": 2.4,
+      "wins": 1,
+      "meanAuc": 0.9708
+    },
+    "神经网络 MLP": {
+      "avgRank": 4.4,
+      "wins": 0,
+      "meanAuc": 0.9667
+    }
+  },
+  "taskTypes": {
+    "波特兰·域内": "forecast（未来1小时）",
+    "波特兰·跨期2019冬": "forecast（未来1小时）",
+    "加州·5分钟传感器": "nowcast（当前状态识别，非预测）",
+    "潍坊·路况快照": "nowcast（当前状态识别，非预测）",
+    "UCI I-94·高流量代理": "proxy（高流量代理，非拥堵预测）"
+  },
+  "persistenceBaselines": {
+    "波特兰·域内": {
+      "当前拥堵AUC": 0.8503,
+      "当前拥堵PR-AUC": 0.5763,
+      "上一小时速度AUC": 0.8751,
+      "上一小时速度PR-AUC": 0.516
+    },
+    "波特兰·跨期2019冬": {
+      "当前拥堵AUC": 0.8455,
+      "当前拥堵PR-AUC": 0.5596,
+      "上一小时速度AUC": 0.871,
+      "上一小时速度PR-AUC": 0.4673
+    },
+    "潍坊·路况快照": {
+      "上一次速度AUC": 0.9837,
+      "上一次速度PR-AUC": 0.8956
+    }
+  },
+  "summary_forecast_only": {
+    "常数基准": {
+      "avgRank": 7.0,
+      "wins": 0,
+      "meanAuc": 0.5
+    },
+    "逻辑回归": {
+      "avgRank": 5.0,
+      "wins": 0,
+      "meanAuc": 0.9403
+    },
+    "单棵决策树": {
+      "avgRank": 6.0,
+      "wins": 0,
+      "meanAuc": 0.9345
+    },
+    "随机森林": {
+      "avgRank": 1.0,
+      "wins": 2,
+      "meanAuc": 0.9766
+    },
+    "极端随机树": {
+      "avgRank": 3.0,
+      "wins": 0,
+      "meanAuc": 0.9719
+    },
+    "直方图梯度提升": {
+      "avgRank": 2.5,
+      "wins": 0,
+      "meanAuc": 0.9579
+    },
+    "神经网络 MLP": {
+      "avgRank": 3.5,
+      "wins": 0,
+      "meanAuc": 0.9556
+    }
+  },
+  "note": "summary（旧字段）混入了 nowcast/proxy，不能当作预测能力；预测结论请看 summary_forecast_only。"
+}

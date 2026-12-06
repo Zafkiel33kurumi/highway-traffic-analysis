@@ -653,17 +653,19 @@ def compute_stations(detect=True):
     return out
 
 
-def forecast_prob(road, minutes):
+def forecast_prob(road, minutes, day_type=None, wx=None):
     """预测指定时刻的拥堵概率。
 
     优先用道路画像（道路 × 日期类型 × 天气 × 时段）；没有画像时退回旧的
     整体规律网格 × 该道路的小时基线。跨午夜时自动换到第二天的日期类型。
     """
     h = nearest_hour(minutes)
-    wx = weather_at(int((minutes / 60.0) % 24))
-    extra = minutes // (24 * 60)
-    day_type = day_type_at(STATE.get("startDate") or date.today().isoformat(),
-                           max(0, int(STATE.get("day", 1)) - 1 + extra))
+    if wx is None:
+        wx = weather_at(int((minutes / 60.0) % 24))
+    if day_type is None:
+        extra = minutes // (24 * 60)
+        day_type = day_type_at(STATE.get("startDate") or date.today().isoformat(),
+                               max(0, int(STATE.get("day", 1)) - 1 + extra))
     row, own = grid_row(h, wx, road["lanes"], road, day_type)
     if own:
         return max(0.0, min(96.0, row[3]))
@@ -918,6 +920,20 @@ def dispatch(stations):
         g = min(idle_now, key=lambda x: abs(group_base_idx(x) - t["idx"]))
         assign_ticket(t, g)
 
+    # 重点保障：先把 focus 道路垫到最多 3 组，再按均衡覆盖铺其余道路
+    focus = [int(x) for x in (policy.get("focus") or []) if str(x).isdigit()]
+    if focus:
+        reserve = int(policy.get("reserveGroups") or 0)
+        for f in focus:
+            hot = next((s for s in stations if s["idx"] == f), None)
+            if hot is None or hot["prob"] < 45:
+                continue
+            while len(available_groups()) > reserve and len([t for t in active_tasks()
+                    if f in (t.get("zone") or [t["idx"]])]) < 3:
+                g = min(available_groups(), key=lambda x: abs(
+                    (x["post"] if x.get("post") is not None else x["home"]) - f))
+                send_task(g, hot, [f])
+
     areas = hot_areas(stations)
     active = active_tasks()
     idle = available_groups()
@@ -945,6 +961,7 @@ def dispatch(stations):
                 (x["post"] if x.get("post") is not None else x["home"]) - hot["idx"]))
             idle.remove(g)
             active.append(send_task(g, hot, zone))
+
 
 
 def plan_standby(stations):
@@ -1116,6 +1133,10 @@ def snapshot():
     # 预测热点：用训练好的整体规律模型看 1 小时后哪里可能堵，给待命和提前布警用
     ahead_min = STATE["minutes"] + STANDBY_AHEAD * STEP_MIN
     road_by_idx = {r["idx"]: r for r in ROADS}
+    for s in stations:
+        r = road_by_idx.get(s["idx"])
+        if r:
+            s["prob1h"] = round(forecast_prob(r, STATE["minutes"] + 60), 1)
     pts = sorted(((forecast_prob(r, ahead_min), r) for r in ROADS if r["idx"] in managed),
                  key=lambda x: -x[0])[:6]
     forecast = {
@@ -2159,6 +2180,19 @@ def api_task_get(tid):
             return jsonify({"error": "task not found"}), 404
         if t["status"] == "done":          # 历史任务打开就是回看
             snap = copy.deepcopy(t["ticks"][-1])
+            st = t.get("state") or {}
+            try:
+                hh, mm = map(int, str(snap.get("clock", "06:00")).split(":"))
+                minutes = hh * 60 + mm
+            except Exception:
+                minutes = 6 * 60
+            wx = snap.get("weatherRaw")
+            day_type = st.get("dayType") or "workday"
+            road_by_idx = {r["idx"]: r for r in ROADS}
+            for s in snap.get("stations", []):
+                r = road_by_idx.get(s["idx"])
+                if r:
+                    s["prob1h"] = round(forecast_prob(r, minutes + 60, day_type=day_type, wx=wx), 1)
             snap["totalTicks"] = total_ticks(t)
             return jsonify({"task": task_meta(t), "snap": snap, "replay": True})
         global STATE

@@ -1,0 +1,1055 @@
+{
+  "meta": {
+    "generated": "2026-11-29 17:59",
+    "protocol": "跨年同季时间外推 + 逐日 block bootstrap（300 次）+ 基线对照",
+    "split": {
+      "trainEnd": "2019-11-01 00:00:00",
+      "testStart": "2019-11-01 00:00:00",
+      "testEnd": "2020-02-01 00:00:00"
+    },
+    "trainN": 308546,
+    "testN": 168262,
+    "testPositiveRate": 0.1233,
+    "features": {
+      "B": 26,
+      "C": 73
+    },
+    "thresholdNote": "调度提示阈值 0.30；0.50 仅用于通用对照"
+  },
+  "models": {
+    "B 断面画像": {
+      "auc": 0.9357439981630009,
+      "prAuc": 0.6978730374512804,
+      "brier": 0.05954735651767902,
+      "logLoss": 0.22189768677733415,
+      "name": "B 断面画像",
+      "n": 168262,
+      "positiveRate": 0.1233,
+      "ci95": {
+        "auc": [
+          0.9304,
+          0.9405
+        ],
+        "prAuc": [
+          0.659,
+          0.7317
+        ],
+        "brier": [
+          0.0555,
+          0.0634
+        ]
+      },
+      "threshold0.5": {
+        "threshold": 0.5,
+        "tp": 12649,
+        "fp": 5075,
+        "fn": 8093,
+        "tn": 142445,
+        "sensitivity": 0.6098,
+        "specificity": 0.9656,
+        "ppv": 0.7137,
+        "npv": 0.9462,
+        "f1": 0.6577,
+        "balancedAccuracy": 0.7877,
+        "mcc": 0.6162,
+        "kappa": 0.6138,
+        "alertRate": 0.1053
+      },
+      "threshold0.3": {
+        "threshold": 0.3,
+        "tp": 14881,
+        "fp": 7481,
+        "fn": 5861,
+        "tn": 140039,
+        "sensitivity": 0.7174,
+        "specificity": 0.9493,
+        "ppv": 0.6655,
+        "npv": 0.9598,
+        "f1": 0.6905,
+        "balancedAccuracy": 0.8334,
+        "mcc": 0.6457,
+        "kappa": 0.6451,
+        "alertRate": 0.1329
+      },
+      "gainVsPersistence": {
+        "auc": -0.0139,
+        "prAuc": -0.0698,
+        "brierSkill": -0.1546
+      },
+      "gainVsClimatology": {
+        "auc": 0.0319,
+        "prAuc": 0.0904,
+        "brierSkill": 0.1613
+      },
+      "calibration": {
+        "ece": 0.0346,
+        "mce": 0.1633,
+        "slope": 0.5897,
+        "intercept": -0.1477,
+        "meanPrediction": 0.1127,
+        "observedRate": 0.1233,
+        "brierReliability": 0.0029,
+        "brierResolution": 0.0507,
+        "brierUncertainty": 0.1081,
+        "bins": [
+          {
+            "bin": "0.0-0.1",
+            "n": 137319,
+            "pred": 0.0069,
+            "observed": 0.0242
+          },
+          {
+            "bin": "0.1-0.2",
+            "n": 5401,
+            "pred": 0.1445,
+            "observed": 0.2531
+          },
+          {
+            "bin": "0.2-0.3",
+            "n": 3180,
+            "pred": 0.2469,
+            "observed": 0.3682
+          },
+          {
+            "bin": "0.3-0.4",
+            "n": 2452,
+            "pred": 0.3489,
+            "observed": 0.4564
+          },
+          {
+            "bin": "0.4-0.5",
+            "n": 2186,
+            "pred": 0.4502,
+            "observed": 0.5091
+          },
+          {
+            "bin": "0.5-0.6",
+            "n": 2092,
+            "pred": 0.549,
+            "observed": 0.5793
+          },
+          {
+            "bin": "0.6-0.7",
+            "n": 2275,
+            "pred": 0.6495,
+            "observed": 0.6105
+          },
+          {
+            "bin": "0.7-0.8",
+            "n": 2547,
+            "pred": 0.7511,
+            "observed": 0.6631
+          },
+          {
+            "bin": "0.8-0.9",
+            "n": 2970,
+            "pred": 0.8524,
+            "observed": 0.7091
+          },
+          {
+            "bin": "0.9-1.0",
+            "n": 7840,
+            "pred": 0.9609,
+            "observed": 0.7976
+          }
+        ]
+      }
+    },
+    "C 时序邻站": {
+      "auc": 0.977951558722376,
+      "prAuc": 0.8912301035320745,
+      "brier": 0.03526439024916542,
+      "logLoss": 0.12058979639451543,
+      "name": "C 时序邻站",
+      "n": 168262,
+      "positiveRate": 0.1233,
+      "ci95": {
+        "auc": [
+          0.9763,
+          0.9793
+        ],
+        "prAuc": [
+          0.8779,
+          0.9022
+        ],
+        "brier": [
+          0.0326,
+          0.0376
+        ]
+      },
+      "threshold0.5": {
+        "threshold": 0.5,
+        "tp": 15215,
+        "fp": 2615,
+        "fn": 5527,
+        "tn": 144905,
+        "sensitivity": 0.7335,
+        "specificity": 0.9823,
+        "ppv": 0.8533,
+        "npv": 0.9633,
+        "f1": 0.7889,
+        "balancedAccuracy": 0.8579,
+        "mcc": 0.7645,
+        "kappa": 0.7618,
+        "alertRate": 0.106
+      },
+      "threshold0.3": {
+        "threshold": 0.3,
+        "tp": 17082,
+        "fp": 4749,
+        "fn": 3660,
+        "tn": 142771,
+        "sensitivity": 0.8235,
+        "specificity": 0.9678,
+        "ppv": 0.7825,
+        "npv": 0.975,
+        "f1": 0.8025,
+        "balancedAccuracy": 0.8957,
+        "mcc": 0.7742,
+        "kappa": 0.7739,
+        "alertRate": 0.1297
+      },
+      "gainVsPersistence": {
+        "auc": 0.0283,
+        "prAuc": 0.1236,
+        "brierSkill": 0.3162
+      },
+      "gainVsClimatology": {
+        "auc": 0.0741,
+        "prAuc": 0.2838,
+        "brierSkill": 0.5033
+      },
+      "calibration": {
+        "ece": 0.0113,
+        "mce": 0.0833,
+        "slope": 0.8762,
+        "intercept": 0.2519,
+        "meanPrediction": 0.1124,
+        "observedRate": 0.1233,
+        "brierReliability": 0.0004,
+        "brierResolution": 0.0726,
+        "brierUncertainty": 0.1081,
+        "bins": [
+          {
+            "bin": "0.0-0.1",
+            "n": 139317,
+            "pred": 0.0062,
+            "observed": 0.0127
+          },
+          {
+            "bin": "0.1-0.2",
+            "n": 4358,
+            "pred": 0.1443,
+            "observed": 0.2276
+          },
+          {
+            "bin": "0.2-0.3",
+            "n": 2756,
+            "pred": 0.2474,
+            "observed": 0.3273
+          },
+          {
+            "bin": "0.3-0.4",
+            "n": 2132,
+            "pred": 0.3489,
+            "observed": 0.4189
+          },
+          {
+            "bin": "0.4-0.5",
+            "n": 1869,
+            "pred": 0.4483,
+            "observed": 0.5211
+          },
+          {
+            "bin": "0.5-0.6",
+            "n": 1790,
+            "pred": 0.5497,
+            "observed": 0.5709
+          },
+          {
+            "bin": "0.6-0.7",
+            "n": 1831,
+            "pred": 0.6498,
+            "observed": 0.6619
+          },
+          {
+            "bin": "0.7-0.8",
+            "n": 2033,
+            "pred": 0.7524,
+            "observed": 0.7423
+          },
+          {
+            "bin": "0.8-0.9",
+            "n": 2794,
+            "pred": 0.8538,
+            "observed": 0.8482
+          },
+          {
+            "bin": "0.9-1.0",
+            "n": 9382,
+            "pred": 0.9665,
+            "observed": 0.9702
+          }
+        ]
+      }
+    },
+    "持续法（当前车速）": {
+      "auc": 0.9496575485300661,
+      "prAuc": 0.7676405626486944,
+      "brier": 0.12564193130483303,
+      "logLoss": 0.4297160534191309,
+      "name": "持续法（当前车速）",
+      "n": 168262,
+      "positiveRate": 0.1233,
+      "ci95": {
+        "auc": [
+          0.9466,
+          0.9532
+        ],
+        "prAuc": [
+          0.7522,
+          0.7799
+        ],
+        "brier": [
+          0.1228,
+          0.1281
+        ]
+      },
+      "threshold0.5": {
+        "threshold": 0.5,
+        "tp": 15981,
+        "fp": 6290,
+        "fn": 4761,
+        "tn": 141230,
+        "sensitivity": 0.7705,
+        "specificity": 0.9574,
+        "ppv": 0.7176,
+        "npv": 0.9674,
+        "f1": 0.7431,
+        "balancedAccuracy": 0.8639,
+        "mcc": 0.7061,
+        "kappa": 0.7055,
+        "alertRate": 0.1324
+      },
+      "threshold0.3": {
+        "threshold": 0.3,
+        "tp": 20584,
+        "fp": 95028,
+        "fn": 158,
+        "tn": 52492,
+        "sensitivity": 0.9924,
+        "specificity": 0.3558,
+        "ppv": 0.178,
+        "npv": 0.997,
+        "f1": 0.3019,
+        "balancedAccuracy": 0.6741,
+        "mcc": 0.2469,
+        "kappa": 0.1174,
+        "alertRate": 0.6871
+      }
+    },
+    "持续法（当前拥堵状态）": {
+      "auc": 0.8502514082475098,
+      "prAuc": 0.5762512775505318,
+      "brier": 0.06471455230533335,
+      "logLoss": 0.8940655159132496,
+      "name": "持续法（当前拥堵状态）",
+      "n": 168262,
+      "positiveRate": 0.1233,
+      "ci95": {
+        "auc": [
+          0.8447,
+          0.8548
+        ],
+        "prAuc": [
+          0.5581,
+          0.5908
+        ],
+        "brier": [
+          0.0589,
+          0.0707
+        ]
+      },
+      "threshold0.5": {
+        "threshold": 0.5,
+        "tp": 15295,
+        "fp": 5442,
+        "fn": 5447,
+        "tn": 142078,
+        "sensitivity": 0.7374,
+        "specificity": 0.9631,
+        "ppv": 0.7376,
+        "npv": 0.9631,
+        "f1": 0.7375,
+        "balancedAccuracy": 0.8503,
+        "mcc": 0.7006,
+        "kappa": 0.7006,
+        "alertRate": 0.1232
+      },
+      "threshold0.3": {
+        "threshold": 0.3,
+        "tp": 15295,
+        "fp": 5442,
+        "fn": 5447,
+        "tn": 142078,
+        "sensitivity": 0.7374,
+        "specificity": 0.9631,
+        "ppv": 0.7376,
+        "npv": 0.9631,
+        "f1": 0.7375,
+        "balancedAccuracy": 0.8503,
+        "mcc": 0.7006,
+        "kappa": 0.7006,
+        "alertRate": 0.1232
+      }
+    },
+    "当前状态 logistic（车速+拥堵）": {
+      "auc": 0.9496575488568784,
+      "prAuc": 0.7676405659124468,
+      "brier": 0.05157342489963554,
+      "logLoss": 0.18212236226316664,
+      "name": "当前状态 logistic（车速+拥堵）",
+      "n": 168262,
+      "positiveRate": 0.1233,
+      "ci95": {
+        "auc": [
+          0.9467,
+          0.9528
+        ],
+        "prAuc": [
+          0.7513,
+          0.7828
+        ],
+        "brier": [
+          0.0465,
+          0.0559
+        ]
+      },
+      "threshold0.5": {
+        "threshold": 0.5,
+        "tp": 12486,
+        "fp": 3429,
+        "fn": 8256,
+        "tn": 144091,
+        "sensitivity": 0.602,
+        "specificity": 0.9768,
+        "ppv": 0.7845,
+        "npv": 0.9458,
+        "f1": 0.6812,
+        "balancedAccuracy": 0.7894,
+        "mcc": 0.6501,
+        "kappa": 0.643,
+        "alertRate": 0.0946
+      },
+      "threshold0.3": {
+        "threshold": 0.3,
+        "tp": 15295,
+        "fp": 5442,
+        "fn": 5447,
+        "tn": 142078,
+        "sensitivity": 0.7374,
+        "specificity": 0.9631,
+        "ppv": 0.7376,
+        "npv": 0.9631,
+        "f1": 0.7375,
+        "balancedAccuracy": 0.8503,
+        "mcc": 0.7006,
+        "kappa": 0.7006,
+        "alertRate": 0.1232
+      }
+    },
+    "气候法（断面×时段×日期）": {
+      "auc": 0.9038589633569621,
+      "prAuc": 0.6074654126156342,
+      "brier": 0.07100264751325214,
+      "logLoss": 0.23944864732525858,
+      "name": "气候法（断面×时段×日期）",
+      "n": 168262,
+      "positiveRate": 0.1233,
+      "ci95": {
+        "auc": [
+          0.8978,
+          0.9099
+        ],
+        "prAuc": [
+          0.5669,
+          0.644
+        ],
+        "brier": [
+          0.0653,
+          0.0758
+        ]
+      },
+      "threshold0.5": {
+        "threshold": 0.5,
+        "tp": 8973,
+        "fp": 4904,
+        "fn": 11769,
+        "tn": 142616,
+        "sensitivity": 0.4326,
+        "specificity": 0.9668,
+        "ppv": 0.6466,
+        "npv": 0.9238,
+        "f1": 0.5184,
+        "balancedAccuracy": 0.6997,
+        "mcc": 0.4773,
+        "kappa": 0.4656,
+        "alertRate": 0.0825
+      },
+      "threshold0.3": {
+        "threshold": 0.3,
+        "tp": 12012,
+        "fp": 8465,
+        "fn": 8730,
+        "tn": 139055,
+        "sensitivity": 0.5791,
+        "specificity": 0.9426,
+        "ppv": 0.5866,
+        "npv": 0.9409,
+        "f1": 0.5828,
+        "balancedAccuracy": 0.7609,
+        "mcc": 0.5246,
+        "kappa": 0.5246,
+        "alertRate": 0.1217
+      },
+      "calibration": {
+        "ece": 0.0296,
+        "mce": 0.1329,
+        "slope": 1.1202,
+        "intercept": 0.154,
+        "meanPrediction": 0.1248,
+        "observedRate": 0.1233,
+        "brierReliability": 0.0015,
+        "brierResolution": 0.0377,
+        "brierUncertainty": 0.1081,
+        "bins": [
+          {
+            "bin": "0.0-0.1",
+            "n": 119074,
+            "pred": 0.0399,
+            "observed": 0.0224
+          },
+          {
+            "bin": "0.1-0.2",
+            "n": 23552,
+            "pred": 0.1245,
+            "observed": 0.174
+          },
+          {
+            "bin": "0.2-0.3",
+            "n": 5159,
+            "pred": 0.247,
+            "observed": 0.3799
+          },
+          {
+            "bin": "0.3-0.4",
+            "n": 3890,
+            "pred": 0.3476,
+            "observed": 0.4496
+          },
+          {
+            "bin": "0.4-0.5",
+            "n": 2710,
+            "pred": 0.448,
+            "observed": 0.476
+          },
+          {
+            "bin": "0.5-0.6",
+            "n": 3364,
+            "pred": 0.5508,
+            "observed": 0.4938
+          },
+          {
+            "bin": "0.6-0.7",
+            "n": 3666,
+            "pred": 0.6546,
+            "observed": 0.5843
+          },
+          {
+            "bin": "0.7-0.8",
+            "n": 6222,
+            "pred": 0.7572,
+            "observed": 0.7437
+          },
+          {
+            "bin": "0.8-0.9",
+            "n": 625,
+            "pred": 0.8056,
+            "observed": 0.8688
+          }
+        ]
+      }
+    }
+  },
+  "decisionCurve": {
+    "thresholds": [
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9
+    ],
+    "C": [
+      {
+        "threshold": 0.05,
+        "model": 0.112,
+        "treatAll": 0.0771,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.1,
+        "model": 0.1062,
+        "treatAll": 0.0259,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.15,
+        "model": 0.1015,
+        "treatAll": -0.0314,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.2,
+        "model": 0.0971,
+        "treatAll": -0.0959,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.25,
+        "model": 0.0933,
+        "treatAll": -0.169,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.3,
+        "model": 0.0894,
+        "treatAll": -0.2525,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.35,
+        "model": 0.0856,
+        "treatAll": -0.3488,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.4,
+        "model": 0.0823,
+        "treatAll": -0.4612,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.45,
+        "model": 0.0786,
+        "treatAll": -0.5941,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.5,
+        "model": 0.0749,
+        "treatAll": -0.7535,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.55,
+        "model": 0.0715,
+        "treatAll": -0.9483,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.6,
+        "model": 0.0679,
+        "treatAll": -1.1918,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.65,
+        "model": 0.0643,
+        "treatAll": -1.5049,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.7,
+        "model": 0.0601,
+        "treatAll": -1.9224,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.75,
+        "model": 0.0565,
+        "treatAll": -2.5069,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.8,
+        "model": 0.0514,
+        "treatAll": -3.3836,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.85,
+        "model": 0.0461,
+        "treatAll": -4.8449,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.9,
+        "model": 0.0391,
+        "treatAll": -7.7673,
+        "treatNone": 0.0
+      }
+    ],
+    "B": [
+      {
+        "threshold": 0.05,
+        "model": 0.1026,
+        "treatAll": 0.0771,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.1,
+        "model": 0.0946,
+        "treatAll": 0.0259,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.15,
+        "model": 0.0874,
+        "treatAll": -0.0314,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.2,
+        "model": 0.0813,
+        "treatAll": -0.0959,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.25,
+        "model": 0.0752,
+        "treatAll": -0.169,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.3,
+        "model": 0.0694,
+        "treatAll": -0.2525,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.35,
+        "model": 0.0635,
+        "treatAll": -0.3488,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.4,
+        "model": 0.0574,
+        "treatAll": -0.4612,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.45,
+        "model": 0.0514,
+        "treatAll": -0.5941,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.5,
+        "model": 0.045,
+        "treatAll": -0.7535,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.55,
+        "model": 0.038,
+        "treatAll": -0.9483,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.6,
+        "model": 0.0306,
+        "treatAll": -1.1918,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.65,
+        "model": 0.0232,
+        "treatAll": -1.5049,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.7,
+        "model": 0.0138,
+        "treatAll": -1.9224,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.75,
+        "model": 0.0034,
+        "treatAll": -2.5069,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.8,
+        "model": -0.0086,
+        "treatAll": -3.3836,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.85,
+        "model": -0.0245,
+        "treatAll": -4.8449,
+        "treatNone": 0.0
+      },
+      {
+        "threshold": 0.9,
+        "model": -0.0477,
+        "treatAll": -7.7673,
+        "treatNone": 0.0
+      }
+    ]
+  },
+  "subgroups": {
+    "weather": {
+      "Clear": {
+        "n": 26782,
+        "positiveRate": 0.1238,
+        "auc": 0.9794,
+        "prAuc": 0.9016,
+        "brier": 0.0334
+      },
+      "Cloudy": {
+        "n": 80537,
+        "positiveRate": 0.1093,
+        "auc": 0.9775,
+        "prAuc": 0.8767,
+        "brier": 0.0336
+      },
+      "HeavyRain": {
+        "n": 7103,
+        "positiveRate": 0.1885,
+        "auc": 0.974,
+        "prAuc": 0.9133,
+        "brier": 0.0461
+      },
+      "HeavySnow": {
+        "n": 242,
+        "positiveRate": 0.2107,
+        "auc": 0.9771,
+        "prAuc": 0.9482,
+        "brier": 0.0401
+      },
+      "LightRain": {
+        "n": 52366,
+        "positiveRate": 0.1348,
+        "auc": 0.9781,
+        "prAuc": 0.8995,
+        "brier": 0.0372
+      },
+      "LightSnow": {
+        "n": 1232,
+        "positiveRate": 0.1404,
+        "auc": 0.9799,
+        "prAuc": 0.8892,
+        "brier": 0.0409
+      }
+    },
+    "dayType": {
+      "holiday": {
+        "n": 9548,
+        "positiveRate": 0.0534,
+        "auc": 0.9837,
+        "prAuc": 0.8457,
+        "brier": 0.0193
+      },
+      "weekend": {
+        "n": 45405,
+        "positiveRate": 0.0501,
+        "auc": 0.9701,
+        "prAuc": 0.6924,
+        "brier": 0.0253
+      },
+      "workday": {
+        "n": 113309,
+        "positiveRate": 0.1585,
+        "auc": 0.9772,
+        "prAuc": 0.9106,
+        "brier": 0.0406
+      }
+    },
+    "hourBand": {
+      "00-05": {
+        "n": 38842,
+        "positiveRate": 0.0322,
+        "auc": 0.9827,
+        "prAuc": 0.7264,
+        "brier": 0.0166
+      },
+      "06-09": {
+        "n": 28453,
+        "positiveRate": 0.1408,
+        "auc": 0.981,
+        "prAuc": 0.9183,
+        "brier": 0.0339
+      },
+      "10-14": {
+        "n": 35648,
+        "positiveRate": 0.1931,
+        "auc": 0.9655,
+        "prAuc": 0.8941,
+        "brier": 0.0536
+      },
+      "15-18": {
+        "n": 29116,
+        "positiveRate": 0.2613,
+        "auc": 0.9677,
+        "prAuc": 0.9269,
+        "brier": 0.0594
+      },
+      "19-23": {
+        "n": 36203,
+        "positiveRate": 0.0275,
+        "auc": 0.9767,
+        "prAuc": 0.5723,
+        "brier": 0.0189
+      }
+    },
+    "station": {
+      "nStations": 83,
+      "medianAuc": 0.9785,
+      "minAuc": 0.7176,
+      "below080": 3,
+      "worst5": {
+        "1005": {
+          "n": 2074,
+          "positiveRate": 0.0019,
+          "auc": 0.7176,
+          "prAuc": 0.0109,
+          "brier": 0.0021
+        },
+        "1031": {
+          "n": 2093,
+          "positiveRate": 0.7702,
+          "auc": 0.7672,
+          "prAuc": 0.9218,
+          "brier": 0.2676
+        },
+        "1032": {
+          "n": 2062,
+          "positiveRate": 0.5281,
+          "auc": 0.7777,
+          "prAuc": 0.8335,
+          "brier": 0.2276
+        },
+        "1011": {
+          "n": 2046,
+          "positiveRate": 0.0005,
+          "auc": 0.8083,
+          "prAuc": 0.0025,
+          "brier": 0.0005
+        },
+        "3143": {
+          "n": 2098,
+          "positiveRate": 0.0014,
+          "auc": 0.8161,
+          "prAuc": 0.017,
+          "brier": 0.0015
+        }
+      }
+    },
+    "byCurrentState": {
+      "当前畅通": {
+        "n": 147525,
+        "positiveRate": 0.0369,
+        "auc": 0.9609,
+        "prAuc": 0.6318,
+        "brier": 0.0208,
+        "currentStateLogistic": {
+          "auc": 0.8746,
+          "prAuc": 0.2761
+        }
+      },
+      "当前拥堵": {
+        "n": 20737,
+        "positiveRate": 0.7376,
+        "auc": 0.8773,
+        "prAuc": 0.9536,
+        "brier": 0.1378,
+        "currentStateLogistic": {
+          "auc": 0.6717,
+          "prAuc": 0.849
+        }
+      }
+    }
+  },
+  "rollingOrigin": [
+    {
+      "period": "2019-01 ~ 2019-02",
+      "trainN": 107785,
+      "testN": 96376,
+      "testPositiveRate": 0.1102,
+      "C": {
+        "auc": 0.9499,
+        "prAuc": 0.8434,
+        "brier": 0.0375
+      },
+      "currentStateLogistic": {
+        "auc": 0.9434,
+        "prAuc": 0.7188,
+        "brier": 0.0512
+      }
+    },
+    {
+      "period": "2019-03 ~ 2019-04",
+      "trainN": 204161,
+      "testN": 104385,
+      "testPositiveRate": 0.134,
+      "C": {
+        "auc": 0.9805,
+        "prAuc": 0.9053,
+        "brier": 0.0347
+      },
+      "currentStateLogistic": {
+        "auc": 0.9426,
+        "prAuc": 0.7561,
+        "brier": 0.0571
+      }
+    },
+    {
+      "period": "2019-11 ~ 2020-01",
+      "trainN": 308546,
+      "testN": 168262,
+      "testPositiveRate": 0.1233,
+      "C": {
+        "auc": 0.978,
+        "prAuc": 0.8912,
+        "brier": 0.0353
+      },
+      "currentStateLogistic": {
+        "auc": 0.9497,
+        "prAuc": 0.7676,
+        "brier": 0.0516
+      }
+    }
+  ],
+  "keyFindings": {
+    "persistenceAuc": 0.9496575488568784,
+    "cAucGainVsPersistence": 0.0283,
+    "cAuc": 0.977951558722376,
+    "note": "拥堵有持续性：只用此刻车速和是否拥堵的 logistic 基线已有约 0.95 AUC；C 的增量是 +0.03 左右。真正难的是‘当前畅通 → 下一小时拥堵’，看 subgroups.byCurrentState。"
+  }
+}

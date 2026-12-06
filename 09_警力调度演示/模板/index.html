@@ -1,9 +1,12 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" style="background:#f6f2e8">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <title>警力调度指挥台</title>
+<style>html{background:#f6f2e8}</style>
 <style>
   :root{
     --bg:#0a1020; --panel:#111b2e; --panel2:#16233a; --line:#22314b;
@@ -18,7 +21,7 @@
   header{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line)}
   .brand{font-size:18px;font-weight:700;letter-spacing:.04em}
   .brand small{display:block;font-size:11px;color:var(--dim);font-weight:400;letter-spacing:.08em;margin-top:3px}
-  .clockbox{display:flex;align-items:baseline;gap:10px;margin-left:6px}
+  .clockbox{display:flex;align-items:baseline;gap:10px;margin-left:6px;transform:translateY(8px)}
   .clock{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--brand)}
   .meta{color:var(--muted);font-size:12px;line-height:1.7}
   .controls{margin-left:auto;display:flex;gap:8px}
@@ -55,7 +58,7 @@
   .tab-body{padding:14px 16px 18px}
 
   /* 二维路网图 */
-  .mapWrap{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0b1526;margin-bottom:4px}
+  .mapWrap{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#f6f2e8;margin-bottom:4px}
   .mapSvg{display:block;width:100%;aspect-ratio:1400/620;cursor:grab;touch-action:none;user-select:none;position:relative;z-index:1}
   body.realMap .mapSvg{aspect-ratio:1400/780}
   .mapSvg.dragging{cursor:grabbing}
@@ -82,15 +85,32 @@
   .mapHint{position:absolute;right:11px;bottom:8px;font-size:10.5px;color:#6b7f9e;pointer-events:none}
   .focusClock{display:none}
   .mapDetail{position:absolute;left:10px;bottom:10px;width:250px;background:rgba(10,18,33,.95);border:1px solid #2b3f60;
-             border-radius:9px;padding:10px 12px;box-shadow:0 10px 28px rgba(0,0,0,.5)}
+             border-radius:9px;padding:10px 12px;box-shadow:0 10px 28px rgba(0,0,0,.5);z-index:3}
+  .mapWrap.roadTop .mapDetail{z-index:8}
   .mapDetail .h{display:flex;align-items:center;gap:7px;margin-bottom:7px}
   .mapDetail .h b{font-size:14px}
   .mapDetail .h .x{margin-left:auto;cursor:pointer;color:#7b8fb0;font-size:16px;line-height:1;padding:0 2px}
   .mapDetail .g{display:grid;grid-template-columns:1fr 1fr;gap:5px 8px;font-size:11px;color:#9fb2cf}
   .mapDetail .g b{color:#e8eefc;font-variant-numeric:tabular-nums;font-weight:600}
   .mapDetail .unit{font-size:9.5px;color:#7b8fb0}
-  .mapGroup{position:absolute;right:10px;bottom:28px;width:270px;background:rgba(10,18,33,.96);border:1px solid #2b3f60;
-            border-radius:9px;padding:10px 12px;box-shadow:0 10px 28px rgba(0,0,0,.5)}
+  .mapGroup{position:absolute;left:0;top:0;width:270px;min-height:160px;display:flex;flex-direction:column;
+            visibility:hidden;
+            background:rgba(10,18,33,.96);border:1px solid #2b3f60;
+            border-radius:9px;padding:10px 12px;box-shadow:0 10px 28px rgba(0,0,0,.5);
+            z-index:5;transition:opacity .15s ease}
+  .mapGroup.ready{visibility:visible}
+  .mapSvg.dragging ~ #groupSlot .mapGroup{opacity:0;pointer-events:none}
+  .mapGroup::after{content:"";position:absolute;left:var(--caret-x,50%);transform:translateX(-50%);
+                   width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent}
+  .mapGroup[data-anchor="above"]::after{bottom:-6px;border-top:6px solid rgba(10,18,33,.96)}
+  .mapGroup[data-anchor="below"]::after{top:-6px;border-bottom:6px solid rgba(10,18,33,.96)}
+  .assignBar{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:6;display:none;
+             align-items:center;gap:10px;padding:8px 12px;background:rgba(10,18,33,.96);
+             border:1px solid #38bdf8;border-radius:9px;box-shadow:0 8px 22px rgba(0,0,0,.4);
+             font-size:12px;color:#dbeafe;white-space:nowrap}
+  .assignBar.show{display:flex}
+  .assignBar b{color:#fff}
+  .assignBar button{padding:4px 10px;font-size:11.5px}
   .mapGroup .h{display:flex;align-items:center;gap:7px;margin-bottom:5px}
   .mapGroup .h b{font-size:13.5px}
   .mapGroup .h .x{margin-left:auto;cursor:pointer;color:#7b8fb0;font-size:16px;line-height:1;padding:0 2px}
@@ -99,7 +119,7 @@
   .mapGroup .gcRow{font-size:11.5px;color:#9fb2cf;line-height:1.62}
   .mapGroup .gcRow b{color:#e8eefc}
   .mapGroup .gcHint{margin-top:8px;font-size:11px;color:#fbbf24;line-height:1.5}
-  .mapGroup .gcBtns{display:flex;gap:7px;margin-top:9px}
+  .mapGroup .gcBtns{display:flex;gap:7px;margin-top:auto;padding-top:9px}
   .mapGroup .gcBtns button{flex:1;padding:6px 8px;font-size:11.5px}
   .mapSvg.assigning{cursor:crosshair}
   .fcBar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:10px 0 4px;padding:9px 12px;
@@ -376,7 +396,8 @@
   .ev.ticket .x{color:#fca5a5} .ev.arrive .x{color:#c4b5fd}
 </style>
 </head>
-<body>
+<body style="background:#f6f2e8">
+<div id="bootBg" aria-hidden="true" style="position:fixed;inset:0;z-index:99999;background:#f6f2e8;transition:opacity .2s ease"></div>
 <aside class="side">
   <div class="logo">
     <div class="mark">
@@ -470,13 +491,6 @@
       <div class="meta">
         <div id="dayInfo">第 1 天 · 工作日</div>
         <div id="wxInfo">天气 晴 · 86 条道路在线</div>
-        <select id="wxSel" onchange="setWeather(this.value)" style="margin:4px 0;background:#0b1622;color:#cbd5e1;border:1px solid #1e3a5f;border-radius:6px;padding:2px 6px;font-size:12px">
-          <option value="Clear">晴</option>
-          <option value="Cloudy">多云</option>
-          <option value="LightRain">小雨</option>
-          <option value="HeavyRain">大雨</option>
-        </select>
-        <button id="wxLive" onclick="useLiveWeather()" style="margin:2px 0 4px;background:#0b1622;color:#7dd3fc;border:1px solid #1e3a5f;border-radius:6px;padding:2px 8px;font-size:12px;cursor:pointer">用实况</button>
         <div id="scopeInfo">辖区 全线 · 20 个警组</div>
       </div>
     </div>
@@ -767,7 +781,7 @@ const RANK = {ok:0, slow:1, warn:2, bad:3};
 
 let mapView = {x:0, y:0, w:MAP_W, h:MAP_H};
 let selIdx = null, geo = null, dragging = false, suppressClick = 0;
-let selGroup = null, assignMode = false;   // selGroup：选中的警组；assignMode：等待点击道路改派
+let selGroup = null, assignMode = false, cardAnchor = null;   // cardAnchor：打开卡片时的锚点，避免卡片跟着警员每 tick 跳动
 
 function teamOf(g){
   const n = parseInt(g.id.replace('QG-',''), 10) - 1;
@@ -970,7 +984,7 @@ function syncBaseMap(force){
   const sig = g ? `${g.z}/${g.x0}-${g.x1}/${g.y0}-${g.y1}` : '';
   if (!force && sig === BASE_SIG && svg.childElementCount) return;
   BASE_SIG = sig;
-  svg.innerHTML = tileSVG(1) + `<rect width="${MAP_W}" height="${MAP_H}" fill="#07111f" opacity=".16"/>`;
+  svg.innerHTML = tileSVG(1);
 }
 
 /* 页面打开就把默认视野的瓦片预热到浏览器缓存，点“进入监测”时不用再等 */
@@ -1013,15 +1027,19 @@ function zoomBy(f, cx, cy){
   render();
 }
 
-function focusStation(idx){
+function focusStation(idx, zoom = true){
   if (!geo || !geo.pos.get(idx)){
     if (geo && geo.real) alert('这条道路没有地图坐标（OpenStreetMap 未收录），仍参与统计和派警，但无法在地图上定位。');
     return;
   }
   const p = geo.pos.get(idx);
   selIdx = idx;
-  const w = 460, h = w * MAP_H / MAP_W;
-  mapView = clampView({w, h, x:p.x - w / 2, y:p.y - h / 2});
+  const wrapEl = document.querySelector('.mapWrap');
+  if (wrapEl) wrapEl.classList.add('roadTop');
+  if (zoom){
+    const w = 460, h = w * MAP_H / MAP_W;
+    mapView = clampView({w, h, x:p.x - w / 2, y:p.y - h / 2});
+  }
   render();
 }
 
@@ -1038,6 +1056,7 @@ async function doAssign(idx){
   assignMode = false;
   S = d;
   selIdx = idx;
+  cardAnchor = null;
   render();
 }
 
@@ -1065,14 +1084,60 @@ function mapTap(cx, cy){
     const d = Math.hypot(p.x - x, p.y - y);
     if (d < sd){ sd = d; si = s.idx; }
   }
+  // 普通模式：先看实际点中的元素。道路有 14px 透明命中层，点整条线任意位置都能开卡片
+  if (!assignMode){
+    const els = document.elementsFromPoint(cx, cy) || [];
+    for (const el of els){
+      const gEl = el.closest && el.closest('[data-gid]');
+      if (!gEl) continue;
+      const gid = gEl.getAttribute('data-gid');
+      const grp = S.groups.find(x => x.id === gid);
+      if (!grp) continue;
+      selGroup = grp.id; selIdx = null;
+      cardAnchor = (grp._mx != null) ? {gid: grp.id, mx: grp._mx, my: grp._my, ch: null} : null;
+      const wrapEl = document.querySelector('.mapWrap');
+      if (wrapEl) wrapEl.classList.remove('roadTop');
+      render(); return;
+    }
+    if (pg && pd <= hp){
+      selGroup = pg.id; selIdx = null;
+      cardAnchor = (pg._mx != null) ? {gid: pg.id, mx: pg._mx, my: pg._my, ch: null} : null;
+      const wrapEl = document.querySelector('.mapWrap');
+      if (wrapEl) wrapEl.classList.remove('roadTop');
+      render(); return;
+    }
+    for (const el of els){
+      const road = el.closest && el.closest('[data-idx]');
+      if (!road) continue;
+      const idx = Number(road.getAttribute('data-idx'));
+      if (Number.isFinite(idx)){ focusStation(idx, false); return; }
+    }
+  }
+  // 改派模式：以鼠标下的道路为准，不再要求点到站点圆心
+  if (assignMode && selGroup){
+    const els = document.elementsFromPoint(cx, cy) || [];
+    const top = els[0];
+    if (!top || !top.closest || !top.closest('#mapSvg')) return;  // 点到图例/工具条时不误派
+    for (const el of els){
+      const road = el.closest && el.closest('[data-idx]');
+      if (road){
+        const idx = Number(road.getAttribute('data-idx'));
+        if (Number.isFinite(idx)){ doAssign(idx); return; }
+      }
+    }
+    // 兜底：离最近道路中心 25px 内也算，避免点在道路标签上没反应
+    if (si != null && sd <= 25 * mapView.w / r.width){ doAssign(si); return; }
+    return;
+  }
   // 警员圆标优先，但只在真的点到它时；否则选最近的道路点，避免密集区点错
-  if (!assignMode && pg && pd <= hp && (pd <= sd || sd > hs)){
-    selGroup = pg.id; selIdx = null; render(); return;
+  if (pg && pd <= hp && (pd <= sd || sd > hs)){
+    selGroup = pg.id; selIdx = null;
+    cardAnchor = (pg._mx != null) ? {gid: pg.id, mx: pg._mx, my: pg._my, ch: null} : null;
+    const wrapEl = document.querySelector('.mapWrap');
+    if (wrapEl) wrapEl.classList.remove('roadTop');
+    render(); return;
   }
-  if (si != null && sd <= hs){
-    if (assignMode && selGroup){ doAssign(si); return; }
-    focusStation(si);
-  }
+  if (si != null && sd <= hs){ focusStation(si, false); }
 }
 
 function toMap(e, svg){  const r = svg.getBoundingClientRect();
@@ -1086,34 +1151,36 @@ function buildMapSVG(withTiles){
   ensureGeo();
   const real = !!(geo && geo.real);
   const J = new Set(S.jurisdiction || S.stations.map(s => s.idx));
-  let bg = '', roads = '', cong = '', zones = '';
+  let bg = '', roads = '', cong = '', zones = '', hit = '';
   if (real){
     // 正常显示时底图在单独的 #baseMapSvg 层；导出 PDF 时才把瓦片一起塞进来
-    if (withTiles) bg = tileSVG() + `<rect width="${MAP_W}" height="${MAP_H}" fill="#07111f" opacity=".16"/>`;
-    const base = [], hot = [];
+    if (withTiles) bg = tileSVG();
+    const base = [], hot = [], hitArr = [];
     for (const s of S.stations){
       const rd = geo.roads.get(s.idx);
       if (!rd) continue;
       const on = s.managed !== false;
       // 一条道路的所有 OSM way 合成一个 path（多个 M 子路径），DOM 从上千降到百级
       const d = rd.ds.join(' ');
+      // 整条道路的透明命中层：点线路任意位置都能打开卡片
+      hitArr.push(`<path data-idx="${s.idx}" d="${d}" fill="none" stroke="transparent" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" pointer-events="stroke" vector-effect="non-scaling-stroke"/>`);
       // 底图本身已经有道路，畅通道路只画细线，别再用粗线把地图盖住
       if (!on){
-        base.push(`<path d="${d}" fill="none" stroke="#4b5c73" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" opacity=".25" vector-effect="non-scaling-stroke"/>`);
+        base.push(`<path data-idx="${s.idx}" d="${d}" fill="none" stroke="#4b5c73" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" opacity=".25" vector-effect="non-scaling-stroke"/>`);
       } else if (s.levelKey === 'ok'){
-        base.push(`<path d="${d}" fill="none" stroke="#08131f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".3" vector-effect="non-scaling-stroke"/>`);
-        base.push(`<path d="${d}" fill="none" stroke="#2f6fae" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" opacity=".6" vector-effect="non-scaling-stroke"/>`);
+        base.push(`<path data-idx="${s.idx}" d="${d}" fill="none" stroke="#08131f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".3" vector-effect="non-scaling-stroke"/>`);
+        base.push(`<path data-idx="${s.idx}" d="${d}" fill="none" stroke="#2f6fae" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" opacity=".6" vector-effect="non-scaling-stroke"/>`);
       } else {
-        base.push(`<path d="${d}" fill="none" stroke="#08131f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".75" vector-effect="non-scaling-stroke"/>`);
+        base.push(`<path data-idx="${s.idx}" d="${d}" fill="none" stroke="#08131f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".75" vector-effect="non-scaling-stroke"/>`);
         const c = LEVEL_FILL[s.levelKey];
-        if (s.levelKey === 'bad') hot.push(`<path d="${d}" fill="none" stroke="${c}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity=".16" vector-effect="non-scaling-stroke"/>`);
-        hot.push(`<path d="${d}" fill="none" stroke="${c}" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" opacity=".95" vector-effect="non-scaling-stroke"/>`);
+        if (s.levelKey === 'bad') hot.push(`<path data-idx="${s.idx}" d="${d}" fill="none" stroke="${c}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity=".16" vector-effect="non-scaling-stroke"/>`);
+        hot.push(`<path data-idx="${s.idx}" d="${d}" fill="none" stroke="${c}" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" opacity=".95" vector-effect="non-scaling-stroke"/>`);
       }
       if (selIdx === s.idx){
-        hot.push(`<path d="${d}" fill="none" stroke="#f8fafc" stroke-width="1.5" stroke-linecap="round" opacity=".85" vector-effect="non-scaling-stroke"/>`);
+        hot.push(`<path data-idx="${s.idx}" d="${d}" fill="none" stroke="#f8fafc" stroke-width="1.5" stroke-linecap="round" opacity=".85" vector-effect="non-scaling-stroke"/>`);
       }
     }
-    roads = base.join(''); cong = hot.join('');
+    roads = base.join(''); cong = hot.join(''); hit = hitArr.join('');
 
     // 一名警员负责的多条道路：整组合成一个 path，不跨路硬连线
     const zp = [];
@@ -1281,7 +1348,7 @@ function buildMapSVG(withTiles){
 
   // 真实地图的底色在 #baseMapSvg 那一层，这里不能再铺不透明底，否则会盖住瓦片
   const sheet = real ? '' : `<rect width="${MAP_W}" height="${MAP_H}" fill="#0b1526"/>`;
-  return `${sheet}${bg}${roads}${cong}${zones}${stations}${police}${lineLabels}${attr}`;
+  return `${sheet}${bg}${roads}${cong}${zones}${hit}${stations}${police}${lineLabels}${attr}`;
 }
 
 function mapLegendHTML(){
@@ -1325,6 +1392,10 @@ function detailHTML(){
       <span>拥堵指数 <b>${(s.flow/100).toFixed(2)}</b></span>
       <span>严重概率 <b>${s.occ}</b><span class="unit"> %</span></span>
       <span>拥堵概率 <b>${s.prob}</b><span class="unit"> %</span></span>
+      <span style="grid-column:span 2;border-top:1px solid rgba(148,163,184,.18);padding-top:5px"
+            title="按道路画像（时段 × 天气 × 日期类型）推算">
+        未来 1 小时拥堵概率 <b style="color:#fbbf24">${s.prob1h != null ? s.prob1h + '%' : '—'}</b>
+      </span>
       <span>需警力 <b>${s.need}</b><span class="unit"> 组</span></span>
       <span>在岗 <b>${s.assigned}</b><span class="unit"> 组</span></span>
       <span style="grid-column:span 2">设备 <b style="color:${s.detected ? '#fbbf24' : '#86efac'}">${s.detected ? s.fault + '（健康度 ' + s.health + '）' : '正常'}</b></span>
@@ -1343,6 +1414,7 @@ function groupCardHTML(){
   if (!selGroup || !S) return '';
   const g = S.groups.find(x => x.id === selGroup);
   if (!g) return '';
+  if (assignMode) return '';   // 改派时用顶部提示条，避免卡片挡住要点的道路
   const stName = {idle:'待命', enroute:'前往中', onsite:'现场处置', returning:'返回中'}[g.status] || g.status;
   const cls = g.status === 'idle' ? 'ok' : g.status === 'onsite' ? 'bad' : 'warn';
   const acts = S.tasks.filter(t => (t.status === 'enroute' || t.status === 'onsite') && t.group === g.id);
@@ -1353,16 +1425,13 @@ function groupCardHTML(){
   const cur = zones.length ? zones.join('、')
             : (g.status === 'idle' && g.postSid ? `${g.postSid} 预置待命` : '驻地待命');
   const frozen = replayMode || S.status === 'done';
-  return `<div class="mapGroup">
+  return `<div class="mapGroup" id="gcCard" data-anchor="above">
     <div class="h"><span class="gdot" style="background:${TEAM_COLORS[teamOf(g)]}"></span><b>${g.id}</b>
       <span class="tag ${cls}">${stName}</span><span class="x" id="gcClose">×</span></div>
     <div class="gcName">${esc(g.name)}</div>
     <div class="gcRow">负责路段：<b>${cur}</b></div>
     ${(g.status === 'idle' && g.postSid) ? `<div class="gcRow">预测待命：<b>${g.postSid}</b>，1 小时后概率 <b>${g.postProb ?? '—'}%</b></div>` : ''}
-    ${assignMode
-      ? `<div class="gcHint">请在地图上点击一条道路，指定 ${g.id} 的新位置。</div>
-         <div class="gcBtns"><button id="gcCancel">取消改派</button></div>`
-      : `<div class="gcBtns">${frozen ? '' : '<button class="primary" id="gcAssign">改派位置</button>'}<button id="gcCloseBtn">关闭</button></div>`}
+    <div class="gcBtns">${frozen ? '' : '<button class="primary" id="gcAssign">改派位置</button>'}<button id="gcCloseBtn">关闭</button></div>
   </div>`;
 }
 
@@ -1425,13 +1494,65 @@ function bindMapCards(){
   if (!svg) return;
   svg.classList.toggle('assigning', assignMode);
   if ($('gcAssign')) $('gcAssign').onclick = () => { assignMode = true; render(); };
-  if ($('gcCancel')) $('gcCancel').onclick = () => { assignMode = false; render(); };
-  const closeG = () => { selGroup = null; assignMode = false; render(); };
+  const bar = $('assignBar');
+  if (bar){
+    const on = !!(assignMode && selGroup);
+    bar.classList.toggle('show', on);
+    if (on){
+      const g = S && S.groups.find(x => x.id === selGroup);
+      bar.innerHTML = `正在改派 <b>${selGroup}</b>${g ? ' · ' + esc(g.name) : ''}　点击地图上的目标道路
+        <button id="assignCancel">取消</button>`;
+      $('assignCancel').onclick = () => { assignMode = false; render(); };
+    } else {
+      bar.innerHTML = '';
+    }
+  }
+  const closeG = () => { selGroup = null; assignMode = false; cardAnchor = null; render(); };
   if ($('gcClose')) $('gcClose').onclick = closeG;
   if ($('gcCloseBtn')) $('gcCloseBtn').onclick = closeG;
   const dc = $('dcClose');
-  if (dc) dc.onclick = () => { selIdx = null; render(); };
+  if (dc) dc.onclick = () => { selIdx = null; const w = document.querySelector('.mapWrap'); if (w) w.classList.remove('roadTop'); render(); };
 }
+
+function positionGroupCard(){
+  const card = $('gcCard');
+  if (!card || !selGroup || !S) return;
+  card.classList.remove('ready');
+  const g = S.groups.find(x => x.id === selGroup);
+  const svg = $('mapSvg');
+  const wrap = card.closest('.mapWrap');
+  if (!g || g._mx == null || !svg || !wrap){
+    card.style.left = ''; card.style.top = '';
+    card.style.right = '10px'; card.style.bottom = '28px';
+    card.classList.add('ready');
+    return;
+  }
+  if (!cardAnchor || cardAnchor.gid !== selGroup){
+    cardAnchor = {gid: selGroup, mx: g._mx, my: g._my, ch: null};
+  }
+  if (!cardAnchor.ch) cardAnchor.ch = card.offsetHeight || 170;
+  const sr = svg.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+  if (!sr.width || !sr.height) return;
+  const ax = (cardAnchor.mx - mapView.x) / mapView.w * sr.width + (sr.left - wr.left);
+  const ay = (cardAnchor.my - mapView.y) / mapView.h * sr.height + (sr.top - wr.top);
+  const cw = card.offsetWidth || 270, ch = cardAnchor.ch;
+  const pad = 10, gap = 20;
+  let left = ax - cw / 2;
+  let top = ay - ch - gap;
+  let anchor = 'above';
+  if (top < pad){ top = ay + gap; anchor = 'below'; }
+  if (top + ch > wr.height - pad) top = Math.max(pad, wr.height - ch - pad);
+  left = Math.max(pad, Math.min(wr.width - cw - pad, left));
+  card.style.left = `${left}px`;
+  card.style.top = `${top}px`;
+  card.style.right = 'auto';
+  card.style.bottom = 'auto';
+  card.dataset.anchor = anchor;
+  card.style.setProperty('--caret-x', `${Math.max(16, Math.min(cw - 16, ax - left))}px`);
+  card.classList.add('ready');
+}
+
+window.addEventListener('resize', () => { if (cardAnchor) cardAnchor.ch = null; positionGroupCard(); });
 
 function levelTag(k, t){
   return `<span class="tag ${k}">${t}</span>`;
@@ -1488,7 +1609,7 @@ function render(){
 
 function renderDispatch(){
   if (replayMode || S.status === 'done') assignMode = false;
-  if (selGroup && !S.groups.some(g => g.id === selGroup)){ selGroup = null; assignMode = false; }
+  if (selGroup && !S.groups.some(g => g.id === selGroup)){ selGroup = null; assignMode = false; cardAnchor = null; }
 
   const need = S.stations.filter(s=>s.managed && (s.need>0 || s.assigned>0)).sort((a,b)=>b.prob-a.prob).slice(0,12);
   const rows = need.map(s=>{
@@ -1542,6 +1663,7 @@ function renderDispatch(){
         <button id="mReset">复位</button>
         <button id="mFull" title="全屏查看地图">${document.body.classList.contains('focusMode') ? '退出全屏' : '全屏'}</button>
       </div>
+      <div class="assignBar" id="assignBar"></div>
       <svg id="baseMapSvg" class="mapSvg baseMap" preserveAspectRatio="xMidYMid meet"></svg>
       <svg id="mapSvg" class="mapSvg" preserveAspectRatio="xMidYMid meet"></svg>
       <div class="focusClock" id="focusClock"></div>
@@ -1558,6 +1680,7 @@ function renderDispatch(){
   $('detailSlot').innerHTML = detailHTML();
   $('groupSlot').innerHTML = groupCardHTML();
   bindMapCards();
+  positionGroupCard();
   $('focusClock').textContent = `${S.day > 1 ? '第' + S.day + '天 ' : ''}${S.clock}`;
   $('mapHint').textContent = `滚轮缩放 · 拖动平移 · 点道路看详情 · ${replayMode || S.status === 'done' ? '回看模式' : '点警员可改派'}`;
   $('mFull').textContent = document.body.classList.contains('focusMode') ? '退出全屏' : '全屏';
@@ -1843,22 +1966,28 @@ function renderWork(){
 
 async function enterTask(id){
   // 道路坐标和任务快照并行取，别串行等两次
-  const [d] = await Promise.all([
-    fetch(`/api/tasks/${id}`).then(r=>r.json()),
-    GEO_READY
-  ]);
-  if (!d.snap) return;
-  currentTask = d.task;
-  S = d.snap;
-  replayMode = !!d.replay;
-  ensureGeo();
-  mapView = clampView(GEO_HOME || {x:0, y:0, w:MAP_W, h:MAP_H});
-  selIdx = null;
-  selGroup = null; assignMode = false;
-  showDash();
-  render();
-  renderReplay();
-  syncTimer();
+  const bootTimer = setTimeout(showBoot, 120);
+  try {
+    const [d] = await Promise.all([
+      fetch(`/api/tasks/${id}`).then(r=>r.json()),
+      GEO_READY
+    ]);
+    if (!d.snap) return;
+    currentTask = d.task;
+    S = d.snap;
+    replayMode = !!d.replay;
+    ensureGeo();
+    mapView = clampView(GEO_HOME || {x:0, y:0, w:MAP_W, h:MAP_H});
+    selIdx = null;
+    selGroup = null; assignMode = false;
+    showDash();
+    render();
+    renderReplay();
+    syncTimer();
+  } finally {
+    clearTimeout(bootTimer);
+    requestAnimationFrame(hideBoot);
+  }
 }
 
 async function delTask(id){
@@ -2547,7 +2676,29 @@ $('repPdf').onclick = () => exportReport('pdf');
 $('repXlsx').onclick = () => exportReport('xlsx');
 
 refreshAI();
-loadTasks();
+function showBoot(){
+  let el = document.getElementById('bootBg');
+  if (!el){
+    el = document.createElement('div');
+    el.id = 'bootBg';
+    el.setAttribute('aria-hidden','true');
+    el.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#f6f2e8;transition:opacity .2s ease';
+    document.body.appendChild(el);
+  }
+  el.style.display = 'block';
+  el.style.opacity = '1';
+  delete el.dataset.done;
+  document.body.style.background = '#f6f2e8';
+}
+function hideBoot(){
+  const el = document.getElementById('bootBg');
+  if (!el || el.dataset.done) return;
+  el.dataset.done = '1';
+  el.style.opacity = '0';
+  document.body.style.background = '';
+  setTimeout(() => el.remove(), 220);
+}
+loadTasks().finally(() => requestAnimationFrame(hideBoot));
 updateNotifyBadge();
 </script>
 </body>

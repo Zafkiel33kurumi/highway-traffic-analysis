@@ -1,0 +1,473 @@
+{
+ "rows": 28000,
+ "stations": 500,
+ "freeways": [
+  "I-5",
+  "I-80",
+  "I-405",
+  "US-101",
+  "SR-99"
+ ],
+ "start": "2025-01-01 00:00:00",
+ "end": "2025-04-08 05:15:00",
+ "days": 98,
+ "congRate": 0.1529,
+ "severeRate": 0.0134,
+ "incidentRate": 0.0399,
+ "hourTsMatchHourOfDay": 0.0428,
+ "dailyMedian": 288,
+ "recordsPerStationMedian": 56,
+ "hourlyByHourOfDay": [
+  {
+   "h": 0,
+   "n": 1190,
+   "cong": 0.016,
+   "speed": 93.7,
+   "incident": 0.0387
+  },
+  {
+   "h": 1,
+   "n": 1144,
+   "cong": 0.0114,
+   "speed": 93.8,
+   "incident": 0.0332
+  },
+  {
+   "h": 2,
+   "n": 1162,
+   "cong": 0.0112,
+   "speed": 93.9,
+   "incident": 0.037
+  },
+  {
+   "h": 3,
+   "n": 1152,
+   "cong": 0.0182,
+   "speed": 93.4,
+   "incident": 0.033
+  },
+  {
+   "h": 4,
+   "n": 1240,
+   "cong": 0.0153,
+   "speed": 93.0,
+   "incident": 0.05
+  },
+  {
+   "h": 5,
+   "n": 1145,
+   "cong": 0.0192,
+   "speed": 93.2,
+   "incident": 0.0559
+  },
+  {
+   "h": 6,
+   "n": 1131,
+   "cong": 0.0133,
+   "speed": 93.5,
+   "incident": 0.0363
+  },
+  {
+   "h": 7,
+   "n": 1124,
+   "cong": 0.5961,
+   "speed": 67.8,
+   "incident": 0.0338
+  },
+  {
+   "h": 8,
+   "n": 1180,
+   "cong": 0.589,
+   "speed": 67.7,
+   "incident": 0.0492
+  },
+  {
+   "h": 9,
+   "n": 1159,
+   "cong": 0.5617,
+   "speed": 68.2,
+   "incident": 0.0509
+  },
+  {
+   "h": 10,
+   "n": 1186,
+   "cong": 0.0185,
+   "speed": 93.3,
+   "incident": 0.0438
+  },
+  {
+   "h": 11,
+   "n": 1123,
+   "cong": 0.0116,
+   "speed": 93.2,
+   "incident": 0.0436
+  },
+  {
+   "h": 12,
+   "n": 1174,
+   "cong": 0.0204,
+   "speed": 93.2,
+   "incident": 0.0341
+  },
+  {
+   "h": 13,
+   "n": 1167,
+   "cong": 0.0146,
+   "speed": 93.6,
+   "incident": 0.0326
+  },
+  {
+   "h": 14,
+   "n": 1156,
+   "cong": 0.0095,
+   "speed": 93.5,
+   "incident": 0.0407
+  },
+  {
+   "h": 15,
+   "n": 1137,
+   "cong": 0.0123,
+   "speed": 93.4,
+   "incident": 0.0457
+  },
+  {
+   "h": 16,
+   "n": 1193,
+   "cong": 0.0126,
+   "speed": 93.5,
+   "incident": 0.031
+  },
+  {
+   "h": 17,
+   "n": 1152,
+   "cong": 0.5634,
+   "speed": 68.1,
+   "incident": 0.0339
+  },
+  {
+   "h": 18,
+   "n": 1159,
+   "cong": 0.5677,
+   "speed": 68.1,
+   "incident": 0.0388
+  },
+  {
+   "h": 19,
+   "n": 1170,
+   "cong": 0.5573,
+   "speed": 68.7,
+   "incident": 0.0376
+  },
+  {
+   "h": 20,
+   "n": 1200,
+   "cong": 0.0167,
+   "speed": 92.8,
+   "incident": 0.0325
+  },
+  {
+   "h": 21,
+   "n": 1228,
+   "cong": 0.0138,
+   "speed": 93.4,
+   "incident": 0.0415
+  },
+  {
+   "h": 22,
+   "n": 1126,
+   "cong": 0.0089,
+   "speed": 94.1,
+   "incident": 0.0453
+  },
+  {
+   "h": 23,
+   "n": 1202,
+   "cong": 0.0175,
+   "speed": 93.3,
+   "incident": 0.0374
+  }
+ ],
+ "hourlyByTimestampHour": [
+  {
+   "h": 0,
+   "n": 1176,
+   "cong": 0.1488,
+   "incident": 0.0383
+  },
+  {
+   "h": 1,
+   "n": 1176,
+   "cong": 0.1505,
+   "incident": 0.0332
+  },
+  {
+   "h": 2,
+   "n": 1176,
+   "cong": 0.1395,
+   "incident": 0.0366
+  },
+  {
+   "h": 3,
+   "n": 1176,
+   "cong": 0.1531,
+   "incident": 0.0417
+  },
+  {
+   "h": 4,
+   "n": 1176,
+   "cong": 0.1607,
+   "incident": 0.04
+  },
+  {
+   "h": 5,
+   "n": 1168,
+   "cong": 0.1584,
+   "incident": 0.0394
+  },
+  {
+   "h": 6,
+   "n": 1164,
+   "cong": 0.1615,
+   "incident": 0.0567
+  },
+  {
+   "h": 7,
+   "n": 1164,
+   "cong": 0.1555,
+   "incident": 0.0301
+  },
+  {
+   "h": 8,
+   "n": 1164,
+   "cong": 0.1564,
+   "incident": 0.0284
+  },
+  {
+   "h": 9,
+   "n": 1164,
+   "cong": 0.1452,
+   "incident": 0.0335
+  },
+  {
+   "h": 10,
+   "n": 1164,
+   "cong": 0.1469,
+   "incident": 0.0387
+  },
+  {
+   "h": 11,
+   "n": 1164,
+   "cong": 0.1452,
+   "incident": 0.0404
+  },
+  {
+   "h": 12,
+   "n": 1164,
+   "cong": 0.1555,
+   "incident": 0.0361
+  },
+  {
+   "h": 13,
+   "n": 1164,
+   "cong": 0.1443,
+   "incident": 0.0421
+  },
+  {
+   "h": 14,
+   "n": 1164,
+   "cong": 0.1727,
+   "incident": 0.0515
+  },
+  {
+   "h": 15,
+   "n": 1164,
+   "cong": 0.1478,
+   "incident": 0.0404
+  },
+  {
+   "h": 16,
+   "n": 1164,
+   "cong": 0.1366,
+   "incident": 0.043
+  },
+  {
+   "h": 17,
+   "n": 1164,
+   "cong": 0.1598,
+   "incident": 0.0438
+  },
+  {
+   "h": 18,
+   "n": 1164,
+   "cong": 0.1641,
+   "incident": 0.0421
+  },
+  {
+   "h": 19,
+   "n": 1164,
+   "cong": 0.1418,
+   "incident": 0.0404
+  },
+  {
+   "h": 20,
+   "n": 1164,
+   "cong": 0.1538,
+   "incident": 0.0412
+  },
+  {
+   "h": 21,
+   "n": 1164,
+   "cong": 0.1495,
+   "incident": 0.043
+  },
+  {
+   "h": 22,
+   "n": 1164,
+   "cong": 0.1564,
+   "incident": 0.0412
+  },
+  {
+   "h": 23,
+   "n": 1164,
+   "cong": 0.1658,
+   "incident": 0.0352
+  }
+ ],
+ "byFreeway": {
+  "I-405": {
+   "n": 5627,
+   "cong": 0.1495,
+   "speed": 87.4,
+   "incident": 0.04
+  },
+  "I-5": {
+   "n": 5466,
+   "cong": 0.1498,
+   "speed": 87.3,
+   "incident": 0.0388
+  },
+  "I-80": {
+   "n": 5580,
+   "cong": 0.1522,
+   "speed": 87.1,
+   "incident": 0.0407
+  },
+  "SR-99": {
+   "n": 5672,
+   "cong": 0.1599,
+   "speed": 86.9,
+   "incident": 0.037
+  },
+  "US-101": {
+   "n": 5655,
+   "cong": 0.153,
+   "speed": 87.1,
+   "incident": 0.0428
+  }
+ },
+ "byWeather": {
+  "Clear": {
+   "n": 19636,
+   "cong": 0.1532,
+   "speed": 87.1,
+   "incident": 0.0406
+  },
+  "Fog": {
+   "n": 1935,
+   "cong": 0.1473,
+   "speed": 87.4,
+   "incident": 0.0455
+  },
+  "Rain": {
+   "n": 5070,
+   "cong": 0.1513,
+   "speed": 87.1,
+   "incident": 0.0369
+  },
+  "Snow": {
+   "n": 1359,
+   "cong": 0.1619,
+   "speed": 87.1,
+   "incident": 0.0324
+  }
+ },
+ "byDayType": {
+  "holiday": {
+   "n": 864,
+   "cong": 0.1655,
+   "speed": 86.5
+  },
+  "weekend": {
+   "n": 8064,
+   "cong": 0.1536,
+   "speed": 87.2
+  },
+  "workday": {
+   "n": 19072,
+   "cong": 0.152,
+   "speed": 87.2
+  }
+ },
+ "byLane": {
+  "2": {
+   "n": 7003,
+   "cong": 0.1499,
+   "speed": 87.1
+  },
+  "3": {
+   "n": 6966,
+   "cong": 0.154,
+   "speed": 87.0
+  },
+  "4": {
+   "n": 6998,
+   "cong": 0.1483,
+   "speed": 87.5
+  },
+  "5": {
+   "n": 7033,
+   "cong": 0.1592,
+   "speed": 86.9
+  }
+ },
+ "incidentByDescription": {
+  "no incident, free flow": 26884,
+  "minor collision, one lane blocked": 291,
+  "debris on roadway": 284,
+  "multi-vehicle congestion": 278,
+  "stalled vehicle on shoulder": 263
+ },
+ "corr": {
+  "avg_speed_kmh": {
+   "avg_speed_kmh": 1.0,
+   "occupancy_pct": -0.829,
+   "flow_veh_5min": -0.855,
+   "lane_count": -0.002
+  },
+  "occupancy_pct": {
+   "avg_speed_kmh": -0.829,
+   "occupancy_pct": 1.0,
+   "flow_veh_5min": 0.971,
+   "lane_count": -0.002
+  },
+  "flow_veh_5min": {
+   "avg_speed_kmh": -0.855,
+   "occupancy_pct": 0.971,
+   "flow_veh_5min": 1.0,
+   "lane_count": -0.001
+  },
+  "lane_count": {
+   "avg_speed_kmh": -0.002,
+   "occupancy_pct": -0.002,
+   "flow_veh_5min": -0.001,
+   "lane_count": 1.0
+  }
+ },
+ "freewaySegments": {
+  "I-5": 0.1498,
+  "I-80": 0.1522,
+  "I-405": 0.1495,
+  "US-101": 0.153,
+  "SR-99": 0.1599
+ }
+}

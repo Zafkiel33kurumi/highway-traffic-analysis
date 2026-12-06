@@ -1,0 +1,82 @@
+{
+  "split": {
+    "trainEnd": "2019-11-01 00:00:00",
+    "testEnd": "2020-02-01 00:00:00",
+    "train": 308546,
+    "test": 168262,
+    "features": 73,
+    "testCongestion": 0.1233
+  },
+  "classification": {
+    "常数基准（全预测多数类）": {
+      "auc": 0.5,
+      "prAuc": 0.1233,
+      "brier": 0.1081,
+      "f1": 0.0,
+      "seconds": 1.5,
+      "featuresUsed": 73
+    },
+    "逻辑回归（线性）": {
+      "auc": 0.9554,
+      "prAuc": 0.8033,
+      "brier": 0.0471,
+      "f1": 0.724,
+      "seconds": 3.8,
+      "featuresUsed": 160
+    },
+    "单棵决策树": {
+      "auc": 0.9479,
+      "prAuc": 0.8266,
+      "brier": 0.043,
+      "f1": 0.752,
+      "seconds": 13.9,
+      "featuresUsed": 73
+    },
+    "随机森林（Bagging）": {
+      "auc": 0.9785,
+      "prAuc": 0.8835,
+      "brier": 0.037,
+      "f1": 0.765,
+      "seconds": 51.8,
+      "featuresUsed": 73
+    },
+    "极端随机树（ExtraTrees）": {
+      "auc": 0.9737,
+      "prAuc": 0.8604,
+      "brier": 0.0413,
+      "f1": 0.735,
+      "seconds": 10.4,
+      "featuresUsed": 73
+    },
+    "直方图梯度提升（梯度提升树）": {
+      "auc": 0.9793,
+      "prAuc": 0.8945,
+      "brier": 0.0344,
+      "f1": 0.794,
+      "seconds": 15.3,
+      "featuresUsed": 73
+    }
+  },
+  "regression": {
+    "岭回归（线性）": {
+      "r2": 0.7695,
+      "mae": 5.375,
+      "seconds": 2.2
+    },
+    "随机森林（Bagging）": {
+      "r2": 0.846,
+      "mae": 3.773,
+      "seconds": 364.2
+    },
+    "极端随机树（ExtraTrees）": {
+      "r2": 0.8466,
+      "mae": 3.842,
+      "seconds": 82.2
+    },
+    "直方图梯度提升（梯度提升树）": {
+      "r2": 0.8596,
+      "mae": 3.791,
+      "seconds": 11.7
+    }
+  }
+}
