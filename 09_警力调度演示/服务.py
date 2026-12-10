@@ -40,6 +40,18 @@ else:
     ROADS = json.loads((BASE / "数据" / "路段.json").read_text(encoding="utf-8"))
     PROFILE_FILE = BASE / "数据" / "断面画像.json"
 GRID = json.loads((BASE / "数据" / "网格.json").read_text(encoding="utf-8"))
+
+# ===== 随机森林导出查表（道路 × 周末 × 小时），没有文件则退回画像 =====
+try:
+    _rf = json.loads((BASE / "数据" / "潍坊RF预测_含天气.json").read_text(encoding="utf-8"))
+    RF_PRED = _rf.get("stations") or {}
+except Exception:
+    try:
+        _rf = json.loads((BASE / "数据" / "潍坊RF预测.json").read_text(encoding="utf-8"))
+        RF_PRED = _rf.get("stations") or {}
+    except Exception:
+        RF_PRED = {}
+
 # 画像：道路 × 日期类型 × 天气 × 24 小时的拥堵指数/车速/严重概率/拥堵概率。
 PROFILE = (json.loads(PROFILE_FILE.read_text(encoding="utf-8"))
            if PROFILE_FILE.exists() else {"meta": {}, "stations": {}})
@@ -606,6 +618,13 @@ def compute_stations(detect=True):
             flow = fpl * r["lanes"] * r["flowRatio"] * (1 + rng.uniform(-0.05, 0.05))
             speed = speed * r["speedRatio"] * (1 + rng.uniform(-0.03, 0.03))
             occ = occ * r["occRatio"] * (1 + rng.uniform(-0.05, 0.05))
+        # 随机森林查表（含天气字段）：站点 × 日期类型 × 天气 × 小时
+        rf = RF_PRED.get(r["sid"]) if WEIFANG else None
+        if rf:
+            block = rf.get(day_type) or rf.get("workday") or {}
+            seq = block.get(wx) or block.get("Clear") or []
+            if h < len(seq):
+                base_prob = float(seq[h])
         prob = max(0.0, min(96.0, base_prob * (1 + rng.uniform(-0.06, 0.06))))
 
         st = ensure_station(r["idx"])
@@ -1267,6 +1286,26 @@ def _log_task_policy(policy):
             f"待命倾向 {policy.get('standby'):.2f}、保留 {policy.get('reserve'):.2f}）{extra}", "info")
     except Exception:
         pass
+
+
+def _make_group(i, count, jurisdiction):
+    """补一个警组（用于布置后调整警力数），字段与 new_state 保持一致。"""
+    teams = ["一中队", "二中队", "三中队", "四中队"]
+    home = jurisdiction[min(len(jurisdiction) - 1,
+                            int(round((i + 0.5) * len(jurisdiction) / max(1, count))))]
+    off_duty = False
+    return {
+        "id": f"QG-{i + 1:02d}",
+        "name": f"{teams[i % 4]}·第{i // 4 + 1}警组",
+        "home": home,
+        "status": "idle", "station": None, "taskId": None,
+        "eta": 0, "remain": 0, "done": 0, "post": None,
+        "car": f"警A·{i + 1:03d}", "carStatus": "正常",
+        "officers": [OFFICER_NAMES[(i * 2) % len(OFFICER_NAMES)],
+                     OFFICER_NAMES[(i * 2 + 1) % len(OFFICER_NAMES)]],
+        "onDuty": not off_duty, "dutyNote": "在岗",
+        "shift": "白班" if i % 5 != 4 else "夜班",
+    }
 
 
 def create_task(name, lines, groups, ai=None, start_minutes=None, duration_hours=None):
@@ -2218,6 +2257,174 @@ def api_task_tick(tid):
             STATE = t["state"]
             return jsonify(snapshot())      # 不是当前页面的推进请求，只回状态
         return jsonify(copy.deepcopy(record_tick(t)))
+
+
+# ===== 布置完成后的 AI 调整：自然语言改偏好 / 加减警组 / 撤任务 / 重排 =====
+ADJUST_PRESET_WORDS = (
+    (r"重点|集中|保重点|压上去|堆", "focus"),
+    (r"均匀|平均|分散|摊开|每段都", "balanced"),
+    (r"提前|预派|预置|待命|早点", "standby"),
+    (r"保守|留机动|少派|机动多", "conservative"),
+)
+
+
+def _adjust_parse(text):
+    """把调整指令拆成可执行操作；认不出的返回空，让页面给出示例。"""
+    raw = str(text or "")
+    ops = {}
+    for pat, key in ADJUST_PRESET_WORDS:
+        if re.search(pat, raw):
+            ops["preset"] = key
+            break
+    m = re.search(r"(?:加|增加|再派|多给|补充|加派)\s*(\d{1,2}|[一二两三四五六七八九十]+)\s*(?:个)?\s*(?:警)?组", raw)
+    if m:
+        ops["delta"] = cn_int(m.group(1))
+    m = re.search(r"(?:减|减少|撤掉|去掉|砍)\s*(\d{1,2}|[一二两三四五六七八九十]+)\s*(?:个)?\s*(?:警)?组", raw)
+    if m:
+        ops["delta"] = -cn_int(m.group(1))
+    m = re.search(r"(?:改成|一共|总共|设置为)\s*(\d{1,2})\s*(?:个)?\s*(?:警)?组", raw)
+    if m:
+        ops["target"] = int(m.group(1))
+
+    add, rem = [], []
+    for r in ROADS:
+        name = r.get("name") or ""
+        sid = r.get("sid") or ""
+        key = ""
+        if name and name in raw:
+            key = name
+        elif sid and re.search(r"(?<![A-Za-z0-9])" + re.escape(sid) + r"(?![0-9])", raw):
+            key = sid
+        if not key:
+            continue
+        near_rem = re.search(r"(?:去掉|取消|不再|别管|撤掉|不管)[^，。；]{0,10}" + re.escape(key), raw)
+        (rem if near_rem else add).append(r["idx"])
+    for a, b in re.findall(r"[Ss]?0*(\d{1,3})\s*(?:-|~|—|到|至)\s*[Ss]?0*(\d{1,3})", raw):
+        x, y = _sid_num(a), _sid_num(b)
+        if x is not None and y is not None:
+            add.extend(range(min(x, y), max(x, y) + 1))
+    for token in re.findall(r"[Ss]0*(\d{1,3})", raw):
+        i = _sid_num(token)
+        if i is not None and 1 <= i <= len(ROADS):
+            add.append(i)
+    for token in re.findall(r"道路\s*0*(\d{1,3})", raw):
+        i = _sid_num(token)
+        if i is not None and 1 <= i <= len(ROADS):
+            add.append(i)
+    if add:
+        ops["focus_add"] = sorted(set(add))
+    if rem:
+        ops["focus_remove"] = sorted(set(rem))
+
+    if re.search(r"全部撤回|撤回所有|全部收队|撤掉所有|清空在途|都撤回", raw):
+        ops["recall"] = "all"
+    elif re.search(r"撤回|收队|撤掉|取消任务", raw):
+        ops["recall"] = "roads"
+    if re.search(r"重新|重排|重布|再排|重算", raw):
+        ops["redispatch"] = True
+    return ops
+
+
+@app.post("/api/tasks/<tid>/adjust")
+def api_task_adjust(tid):
+    """布置完成后继续对话调整：改偏好、加减组、撤任务、重排，都落到当前时刻。"""
+    data = request.get_json(silent=True) or {}
+    text = str(data.get("text") or "").strip()[:200]
+    if not text:
+        return jsonify({"error": "没有输入内容"}), 400
+    with LOCK:
+        t = TASKS.get(tid)
+        if not t:
+            return jsonify({"error": "task not found"}), 404
+        if t["status"] == "done":
+            return jsonify({"error": "历史任务不能调整"}), 400
+        global STATE
+        STATE = t["state"]
+        ops = _adjust_parse(text)
+        if not ops:
+            return jsonify({"reply": "没太听出要改什么：可以说“加 2 组”“改成重点保障”“撤掉 S025 的任务”“重新布警”。",
+                            "changes": [], "snap": snapshot()})
+
+        changes = []
+        cur = len(STATE["groups"])
+        target = None
+        if "target" in ops:
+            target = max(4, min(40, ops["target"]))
+        elif "delta" in ops:
+            target = max(4, min(40, cur + ops["delta"]))
+        if target is not None and target != cur:
+            if target > cur:
+                for i in range(cur, target):
+                    STATE["groups"].append(_make_group(i, target, STATE["jurisdiction"]))
+                changes.append(f"警组 {cur}→{target}")
+            else:
+                idle = [g for g in STATE["groups"] if g.get("status") == "idle" and g.get("onDuty", True)]
+                need = cur - target
+                if len(idle) < need:
+                    return jsonify({"reply": f"现在只有 {len(idle)} 个空闲警组，先撤掉在途任务再减到 {target} 组。",
+                                    "changes": [], "snap": snapshot()})
+                for g in idle[-need:]:
+                    STATE["groups"].remove(g)
+                changes.append(f"警组 {cur}→{target}")
+            t["groupCount"] = len(STATE["groups"])
+
+        cfg = copy.deepcopy(AI)
+        if "preset" in ops:
+            p = ops["preset"]
+            cfg["preset"] = p
+            for k in ("bias", "standby", "reserve"):
+                if k in AI_PRESETS.get(p, {}):
+                    cfg[k] = AI_PRESETS[p][k]
+            changes.append("偏好→" + AI_PRESETS.get(p, {}).get("label", p))
+        if "focus_add" in ops:
+            cfg["focus"] = sorted(set(list(cfg.get("focus") or []) + ops["focus_add"]))
+            names = [r["sid"] for r in ROADS if r["idx"] in ops["focus_add"]]
+            changes.append("重点+" + "/".join(names[:6]))
+        if "focus_remove" in ops:
+            cfg["focus"] = [x for x in (cfg.get("focus") or []) if x not in ops["focus_remove"]]
+            names = [r["sid"] for r in ROADS if r["idx"] in ops["focus_remove"]]
+            changes.append("重点-" + "/".join(names[:6]))
+        policy = policy_of(cfg, len(STATE["groups"]))
+        STATE["policy"] = policy
+        t["policy"] = policy
+
+        if ops.get("recall"):
+            targets = set(ops.get("focus_remove") or []) if ops["recall"] == "roads" else None
+            n = 0
+            for task in STATE["tasks"]:
+                if task.get("status") not in ("pending", "enroute", "onsite", "returning"):
+                    continue
+                if targets is None or task.get("idx") in targets or (set(task.get("zone") or []) & targets):
+                    task["status"] = "done"
+                    task["closed"] = STATE["minutes"]
+                    task["closedClock"] = clock_str()
+                    task["result"] = "AI 撤回"
+                    g = next((x for x in STATE["groups"] if x["id"] == task.get("group")), None)
+                    if g:
+                        g.update(status="idle", taskId=None, station=None, eta=0, post=None)
+                    n += 1
+            if n:
+                changes.append(f"撤回 {n} 个任务")
+
+        stations = STATE.get("lastStations") or compute_stations()
+        recompute_coverage(stations)
+        dispatch(stations)
+        recompute_coverage(stations)
+        plan_standby(stations)
+        STATE["lastStations"] = stations
+
+        snap = snapshot()
+        if t.get("ticks"):
+            t["ticks"][-1] = copy.deepcopy(snap)
+        save_task(t, ticks=True)
+        log("AI 调整：" + text + " → " + ("；".join(changes) or "重排"), "info")
+
+        managed = set(snap.get("jurisdiction") or [])
+        demand = sum(s.get("need", 0) for s in snap.get("stations", []) if s.get("idx") in managed)
+        assigned = sum(s.get("assigned", 0) for s in snap.get("stations", []) if s.get("idx") in managed)
+        reply = ("已调整：" + ("；".join(changes) if changes else "按当前参数重排")
+                 + f"。重新布警后在岗 {assigned} 组·路，缺口 {max(0, demand - assigned)}。")
+        return jsonify({"reply": reply, "changes": changes, "snap": snap})
 
 
 @app.post("/api/tasks/<tid>/assign")

@@ -394,6 +394,18 @@
   .repHint{font-size:11px;color:var(--dim);line-height:1.7;margin-top:10px}
   .repStatus{font-size:11.5px;color:#7dd3fc;margin-top:10px;min-height:18px}
   .ev.ticket .x{color:#fca5a5} .ev.arrive .x{color:#c4b5fd}
+
+  /* ---------- 布置后 AI 调整 ---------- */
+  .aiAdjBtn{display:none;margin-left:auto;align-self:center;margin-bottom:6px;
+    background:rgba(14,116,144,.18);color:#a5f3fc;border:1px solid #164e63;border-radius:999px;
+    padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;align-items:center;gap:6px}
+  .aiAdjBtn:hover{background:rgba(14,116,144,.34);border-color:#22d3ee}
+  .aiAdjBtn.show{display:inline-flex}
+  #aiAdjBox{max-height:260px;min-height:60px}
+  #aiAdjChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  #aiAdjChips span{cursor:pointer;font-size:11.5px;color:#a5f3fc;border:1px solid #164e63;
+    background:#0b2531;border-radius:999px;padding:3px 9px}
+  #aiAdjChips span:hover{background:#0e3a4a}
 </style>
 </head>
 <body style="background:#f6f2e8">
@@ -533,6 +545,7 @@
         <div class="tab" data-tab="task">工单中心<i id="nTask">0</i></div>
         <div class="tab" data-tab="group">警力资源<i id="nGroup">0</i></div>
         <div class="tab" data-tab="device">设备状态<i id="nAlarm">0</i></div>
+        <button class="aiAdjBtn" id="aiAdjBtn">✦ AI 调整</button>
       </div>
       <div class="tab-body" id="tabBody"></div>
     </section>
@@ -2700,6 +2713,79 @@ function hideBoot(){
 }
 loadTasks().finally(() => requestAnimationFrame(hideBoot));
 updateNotifyBadge();
+</script>
+
+<div class="modalMask" id="aiAdjMask">
+  <div class="modal" style="width:min(540px,94vw)">
+    <h3>AI 调整已布置的方案</h3>
+    <div class="sub">说一句要改什么，当前时刻立即重排；调整后继续自动推进，不用重建任务。</div>
+    <div class="chatBox" id="aiAdjBox"></div>
+    <div class="chatRow">
+      <input id="aiAdjInput" maxlength="200" placeholder="例如：加 2 组 / 改成重点保障 / 撤掉 S025 / 重新布警">
+      <button class="primary" id="aiAdjSend">发送</button>
+    </div>
+    <div id="aiAdjChips"></div>
+  </div>
+</div>
+<script>
+(function(){
+  const $id = id => document.getElementById(id);
+  const btn = $id('aiAdjBtn'), mask = $id('aiAdjMask'), box = $id('aiAdjBox');
+  const input = $id('aiAdjInput'), send = $id('aiAdjSend'), chips = $id('aiAdjChips');
+  let msgs = [];
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  function draw(){
+    box.innerHTML = msgs.map(m => `<div class="msg ${m.role==='user'?'user':'bot'}">${esc(m.content)}</div>`).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+  function syncBtn(){
+    const on = (typeof S !== 'undefined') && S && S.taskId && S.taskStatus !== 'done';
+    btn.classList.toggle('show', !!on);
+  }
+  async function sendText(t){
+    t = String(t || '').trim();
+    if (!t) return;
+    if (typeof S === 'undefined' || !S || !S.taskId){ return; }
+    msgs.push({role:'user', content:t}); draw();
+    input.value = ''; send.disabled = true;
+    try {
+      const r = await fetch(`/api/tasks/${S.taskId}/adjust`, {method:'POST',
+        headers:{'Content-Type':'application/json'}, body: JSON.stringify({text:t})});
+      const d = await r.json();
+      if (d.error){ msgs.push({role:'assistant', content:'调整失败：' + d.error}); }
+      else {
+        msgs.push({role:'assistant', content: d.reply || '已调整。'});
+        if (d.snap){ S = d.snap; if (typeof render === 'function') render(); }
+      }
+    } catch(e){
+      msgs.push({role:'assistant', content:'连接服务失败：' + e});
+    }
+    send.disabled = false; draw();
+  }
+  btn.onclick = () => {
+    if (!msgs.length){
+      msgs.push({role:'assistant', content:'方案已经布置好了，接下来想怎么改？可以直接说：加/减几个警组、改成重点保障或均匀覆盖、撤掉某条路的任务、重新布警。'});
+      draw();
+    }
+    mask.classList.add('on');
+    setTimeout(()=>input.focus(), 80);
+  };
+  mask.addEventListener('click', e => { if (e.target === mask) mask.classList.remove('on'); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') mask.classList.remove('on'); });
+  send.onclick = () => sendText(input.value);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); sendText(input.value); } });
+  ['加 2 组','减 2 组','改成重点保障','改成均匀覆盖','提前预派','撤掉所有在途任务','重新布警'].forEach(txt => {
+    const el = document.createElement('span'); el.textContent = txt;
+    el.onclick = () => sendText(txt); chips.appendChild(el);
+  });
+  if (typeof render === 'function'){
+    const orig = render;
+    render = function(){ orig(); syncBtn(); };
+  }
+  setInterval(syncBtn, 1000);
+  syncBtn();
+})();
 </script>
 </body>
 </html>
