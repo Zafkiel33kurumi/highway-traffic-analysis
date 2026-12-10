@@ -1,0 +1,50 @@
+{
+ "A 画像查表": {
+  "auc": 0.9547,
+  "pr_auc": 0.705,
+  "brier": 0.0432,
+  "ece_pp": 1.67
+ },
+ "B RF·同信息": {
+  "auc": 0.958,
+  "pr_auc": 0.7087,
+  "brier": 0.0413,
+  "ece_pp": 1.28
+ },
+ "C RF·加现状": {
+  "auc": 0.9679,
+  "pr_auc": 0.7494,
+  "brier": 0.0376,
+  "ece_pp": 1.31
+ },
+ "B RF·同信息·Top6": {
+  "precision": 0.422,
+  "recall": 0.967,
+  "snapshots": 1611
+ },
+ "B RF·同信息·新发Top6": {
+  "precision": 0.336,
+  "recall": 0.985,
+  "snapshots": 970
+ },
+ "C RF·加现状·Top6": {
+  "precision": 0.427,
+  "recall": 0.976,
+  "snapshots": 1611
+ },
+ "C RF·加现状·新发Top6": {
+  "precision": 0.338,
+  "recall": 0.991,
+  "snapshots": 970
+ },
+ "A 画像·Top6": {
+  "precision": 0.424,
+  "recall": 0.968,
+  "snapshots": 1611
+ },
+ "A 画像·新发Top6": {
+  "precision": 0.338,
+  "recall": 0.988,
+  "snapshots": 970
+ }
+}
