@@ -1,0 +1,56 @@
+{
+  "preset": "balanced",
+  "bias": 0.35,
+  "standby": 0.5,
+  "reserve": 0.2,
+  "focus": [],
+  "note": "",
+  "memory": [],
+  "llm": {
+    "enabled": false,
+    "baseUrl": "https://api.deepseek.com",
+    "model": "deepseek-chat"
+  },
+  "presets": {
+    "balanced": {
+      "label": "均匀覆盖",
+      "bias": 0.35,
+      "standby": 0.5,
+      "reserve": 0.2,
+      "note": "每个拥堵段先保证有人，再按严重程度加人",
+      "key": "balanced"
+    },
+    "focus": {
+      "label": "重点保障",
+      "bias": 0.85,
+      "standby": 0.4,
+      "reserve": 0.15,
+      "note": "警力向高风险段集中，一段可以多放几组",
+      "key": "focus"
+    },
+    "standby": {
+      "label": "提前预派",
+      "bias": 0.4,
+      "standby": 0.85,
+      "reserve": 0.5,
+      "note": "多留警力，按预测提前到可能拥堵的位置待命",
+      "key": "standby"
+    },
+    "conservative": {
+      "label": "保守值守",
+      "bias": 0.35,
+      "standby": 0.6,
+      "reserve": 0.6,
+      "note": "优先保留机动警力，只处理明确拥堵",
+      "key": "conservative"
+    },
+    "custom": {
+      "label": "自定义",
+      "bias": 0.5,
+      "standby": 0.5,
+      "reserve": 0.25,
+      "note": "按对话或手动设置的参数执行",
+      "key": "custom"
+    }
+  }
+}

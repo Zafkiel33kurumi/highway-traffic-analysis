@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高速公路拥堵预测 · 断面增强模型</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --ink:#111827; --muted:#6b7280; --line:#e5e7eb;
+    --brand:#0f766e; --brand-soft:#ccfbf1;
+    --ok:#059669; --warn:#d97706; --bad:#dc2626;
+    --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06);
+    --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.6; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 56px}
+
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+  h1{font-size:24px;letter-spacing:-.02em;font-weight:700}
+  h1 span{color:var(--brand)}
+  .sub{color:var(--muted);font-size:13px;margin-top:4px}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:var(--brand-soft);color:var(--brand);
+        font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px}
+  .pill i{width:6px;height:6px;border-radius:50%;background:var(--brand);display:inline-block}
+
+  .layout{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start}
+  @media(max-width:900px){.layout{grid-template-columns:1fr}}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .card-head h2{font-size:14px;font-weight:700;letter-spacing:.01em}
+  .card-body{padding:18px 20px}
+
+  .field{margin-bottom:18px}
+  .field:last-child{margin-bottom:0}
+  .label{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:8px}
+  .label output{font-size:18px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:var(--brand);height:22px}
+  select{
+    width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;
+    font-family:inherit;font-size:13px;font-weight:600;color:#374151;cursor:pointer
+  }
+  select:focus{outline:2px solid var(--brand-soft);border-color:var(--brand)}
+  .seg{display:grid;grid-auto-flow:column;gap:6px}
+  .seg.w3{grid-template-columns:repeat(3,1fr);grid-auto-flow:row}
+  .seg button{
+    border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 0;font-size:13px;
+    font-weight:600;color:#374151;cursor:pointer;transition:.15s;font-family:inherit
+  }
+  .seg button:hover{border-color:#cbd5e1}
+  .seg button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .hint{font-size:11px;color:#9ca3af;margin-top:6px;line-height:1.55}
+
+  .stinfo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .stinfo div{border:1px solid var(--line);border-radius:10px;background:#fcfcfd;padding:8px 10px}
+  .stinfo .k{font-size:10.5px;color:var(--muted);font-weight:600}
+  .stinfo .v{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+
+  .result-top{display:grid;grid-template-columns:210px 1fr;gap:24px;align-items:center;padding:22px 22px 18px}
+  @media(max-width:640px){.result-top{grid-template-columns:1fr}}
+  .gauge{position:relative;width:190px;height:190px;margin:0 auto}
+  .gauge .ring{width:100%;height:100%;border-radius:50%;
+    background:conic-gradient(var(--g) calc(var(--p)*1%), #eef1f4 0);
+    display:grid;place-items:center;transition:background .5s}
+  .gauge .inner{width:150px;height:150px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center;
+    box-shadow:inset 0 0 0 1px var(--line)}
+  .gauge .num{font-size:40px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+  .gauge .num small{font-size:16px;font-weight:700;margin-left:2px;color:var(--muted)}
+  .gauge .cap{font-size:11px;color:var(--muted);margin-top:6px}
+  .verdict h3{font-size:22px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+  .verdict p{color:var(--muted);font-size:13px}
+  .badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:10px}
+
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:0 22px 22px}
+  @media(max-width:900px){.metrics{grid-template-columns:repeat(2,1fr)}}
+  .metric{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fcfcfd}
+  .metric .k{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+  .metric .v{font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:2px}
+  .metric .v em{font-size:12px;font-style:normal;font-weight:600;color:var(--muted);margin-left:3px}
+  .metric .r{font-size:11px;color:#9ca3af;margin-top:4px;font-variant-numeric:tabular-nums}
+
+  .chart{padding:6px 20px 16px;position:relative}
+  .chart svg{width:100%;height:170px;display:block;overflow:visible;cursor:crosshair}
+  .chart .axis{font-size:10px;fill:#9ca3af}
+  .tip{position:absolute;z-index:5;min-width:140px;background:rgba(17,24,39,.94);color:#f9fafb;
+       border-radius:10px;padding:9px 11px;font-size:11.5px;line-height:1.5;pointer-events:none;
+       opacity:0;transition:opacity .12s;box-shadow:0 8px 24px rgba(16,24,40,.22);white-space:nowrap}
+  .tip.on{opacity:1}
+  .tip .t{font-size:12.5px;font-weight:700;margin-bottom:5px}
+  .tip .r{display:flex;justify-content:space-between;gap:16px;color:#d1d5db}
+  .tip .r b{color:#fff;font-variant-numeric:tabular-nums}
+  .tip .w{color:#fca5a5;font-size:11px;margin-top:3px}
+  .legend{display:flex;gap:14px;font-size:11px;color:var(--muted);padding:0 20px 16px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+
+  .advice-grid{display:grid;grid-template-columns:1fr 1fr}
+  @media(max-width:760px){.advice-grid{grid-template-columns:1fr}}
+  .advice-col{padding:18px 22px}
+  .advice-col+.advice-col{border-left:1px solid var(--line)}
+  @media(max-width:760px){.advice-col+.advice-col{border-left:0;border-top:1px solid var(--line)}}
+  .advice-col h3{font-size:13px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .advice-col h3 .dot{width:8px;height:8px;border-radius:50%}
+  .advice-col ul{list-style:none}
+  .advice-col li{position:relative;padding-left:18px;font-size:13px;color:#374151;margin-bottom:8px}
+  .advice-col li::before{content:'';position:absolute;left:2px;top:8px;width:6px;height:6px;border-radius:50%;background:#d1d5db}
+
+  .compare{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0}
+  @media(max-width:900px){.compare{grid-template-columns:1fr}}
+  .cmp{padding:18px 20px}
+  .cmp+.cmp{border-left:1px solid var(--line)}
+  @media(max-width:900px){.cmp+.cmp{border-left:0;border-top:1px solid var(--line)}}
+  .cmp h3{font-size:12.5px;font-weight:700;margin-bottom:12px;color:#374151}
+  .cmp .row{display:grid;grid-template-columns:70px 1fr 52px;align-items:center;gap:8px;margin-bottom:7px;font-size:12px}
+  .cmp .row.click{cursor:pointer;border-radius:6px;padding:1px 2px}
+  .cmp .row.click:hover{background:#f3f4f6}
+  .cmp .row .lb{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cmp .row .track{height:8px;border-radius:4px;background:#eef1f4;overflow:hidden}
+  .cmp .row .track i{display:block;height:100%;border-radius:4px;background:#cbd5e1;transition:width .3s}
+  .cmp .row.on .lb{color:var(--ink);font-weight:700}
+  .cmp .row.on .track i{background:var(--brand)}
+  .cmp .row .val{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;color:#374151}
+  .cmp .note{font-size:11px;color:#9ca3af;margin-top:10px;line-height:1.6}
+
+  .foot{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:20px;margin-top:20px}
+  @media(max-width:900px){.foot{grid-template-columns:1fr}}
+  .kv{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:7px 0;border-bottom:1px dashed var(--line)}
+  .kv:last-child{border-bottom:0}
+  .kv b{font-variant-numeric:tabular-nums;text-align:right}
+  .note{font-size:11.5px;color:#9ca3af;line-height:1.75}
+  .note b{color:#6b7280}
+  .src{font-size:11.5px;color:var(--muted);line-height:1.9}
+
+  .alg{margin-top:4px}
+  .alg .row{display:grid;grid-template-columns:1.35fr .7fr .7fr .7fr;gap:6px;font-size:11.5px;
+            padding:5px 6px;border-bottom:1px dashed var(--line);align-items:center}
+  .alg .row.head{color:var(--muted);font-weight:700;font-size:10.5px;border-bottom:1px solid var(--line)}
+  .alg .row b{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+  .alg .row.head b{font-weight:700}
+  .alg .row.best{background:#f0fdfa;border-radius:6px}
+  .alg .row.best span:first-child{color:var(--brand);font-weight:800}
+
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;
+    font-size:12px;font-weight:600;color:#374151;cursor:pointer;font-family:inherit;transition:.15s}
+  .tabs button:hover{border-color:#cbd5e1}
+  .tabs button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .tabs.small button{padding:5px 10px;font-size:11px}
+  .task-badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700}
+  .task-forecast{background:#ccfbf1;color:#0f766e}
+  .task-nowcast{background:#fef3c7;color:#b45309}
+  .task-proxy{background:#e5e7eb;color:#4b5563}
+  .bench-meta{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:11.5px;
+    color:var(--muted);margin:12px 0 10px}
+  .bench-meta b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .bench .row{display:grid;grid-template-columns:24px 1.35fr .7fr .7fr .7fr .7fr;gap:6px;
+    font-size:11.5px;padding:6px 6px;border-bottom:1px dashed var(--line);align-items:center}
+  .bench .row.head{color:var(--muted);font-weight:700;font-size:10.5px;border-bottom:1px solid var(--line)}
+  .bench .row b{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+  .bench .row.head b{font-weight:700}
+  .bench .row.best{background:#f0fdfa;border-radius:6px}
+  .bench .row.best span:nth-child(2){color:var(--brand);font-weight:800}
+  #horizonChart{height:220px}
+  a{color:var(--brand);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>高速公路拥堵预测<span> · 断面增强模型</span></h1>
+      <div class="sub">选择数据集，查看不同模型在同一套特征与切分下的真实结果</div>
+    </div>
+    <span class="pill"><i></i><span id="srcPill">断面增强模型 · 随机森林</span></span>
+  </header>
+
+  <div class="layout">
+    <!-- 选择数据集 -->
+    <section class="card">
+      <div class="card-head"><h2>选择数据集</h2><span class="hint" id="sampleHint"></span></div>
+      <div class="card-body">
+        <div class="field">
+          <div class="label">数据集</div>
+          <select id="dataset"></select>
+          <div class="stinfo" id="dsInfo"></div>
+          <div class="hint" id="dsHint"></div>
+        </div>
+
+        <div id="stationOnly" style="display:none">
+        <div class="field">
+          <div class="label">断面</div>
+          <select id="station"></select>
+          <div class="stinfo" id="stinfo"></div>
+          <div class="hint" id="stHint"></div>
+        </div>
+
+        <div class="field">
+          <div class="label">日期类型</div>
+          <div class="seg w3" id="dayType"></div>
+        </div>
+
+        <div class="field">
+          <div class="label">天气</div>
+          <div class="seg w3" id="weather"></div>
+          <div class="hint">按降水强度分级：小雨 &lt;1.5 mm/h，大雨 ≥1.5；小雪 &lt;0.5 cm/h，大雪 ≥0.5</div>
+        </div>
+
+        <div class="field">
+          <div class="label">时段 <output id="hourOut">17:00</output></div>
+          <input type="range" id="hour" min="0" max="23" step="1" value="17">
+          <div class="hint">拖动查看该断面全天变化</div>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 结果 -->
+    <section class="card">
+      <div id="dsResult">
+        <div class="result-top">
+          <div class="gauge">
+            <div class="ring" id="dsRing">
+              <div class="inner"><div>
+                <div class="num" id="dsBestAuc">--<small>%</small></div>
+                <div class="cap">最佳 AUC</div>
+              </div></div>
+            </div>
+          </div>
+          <div class="verdict">
+            <span class="badge" id="dsTaskBadge">--</span>
+            <h3 id="dsBestModel">--</h3>
+            <p id="dsBestDesc">--</p>
+            <p class="hint" id="dsWarn" style="margin-top:8px"></p>
+          </div>
+        </div>
+        <div class="metrics">
+          <div class="metric"><div class="k">PR-AUC</div><div class="v" id="dsPr">--</div><div class="r">越高越好</div></div>
+          <div class="metric"><div class="k">Brier</div><div class="v" id="dsBrier">--</div><div class="r">越低越好</div></div>
+          <div class="metric"><div class="k">F1</div><div class="v" id="dsF1">--</div><div class="r">0.5 阈值</div></div>
+          <div class="metric"><div class="k">测试样本</div><div class="v" id="dsN">--</div><div class="r">条</div></div>
+        </div>
+      </div>
+      <div id="stationResult" style="display:none">
+      <div class="result-top">
+        <div class="gauge">
+          <div class="ring" id="ring">
+            <div class="inner">
+              <div>
+                <div class="num" id="prob">--<small>%</small></div>
+                <div class="cap">拥堵概率</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="verdict">
+          <span class="badge" id="badge">拥堵概率 --</span>
+          <h3 id="level">--</h3>
+          <p id="levelDesc">--</p>
+          <p class="hint" id="dataWarn" style="margin-top:8px"></p>
+        </div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="k">断面总流量</div>
+          <div class="v" id="flow">--<em>辆/h</em></div>
+          <div class="r" id="flowNote"></div>
+        </div>
+        <div class="metric">
+          <div class="k">每车道负荷</div>
+          <div class="v" id="load">--<em>辆/h</em></div>
+          <div class="r" id="loadNote"></div>
+        </div>
+        <div class="metric">
+          <div class="k">平均车速</div>
+          <div class="v" id="speed">--<em>km/h</em></div>
+          <div class="r" id="speedNote"></div>
+        </div>
+        <div class="metric">
+          <div class="k">车道占有率</div>
+          <div class="v" id="occ">--<em>%</em></div>
+          <div class="r" id="occNote"></div>
+        </div>
+      </div>
+
+      <div class="chart">
+        <svg id="curve" viewBox="0 0 720 170" preserveAspectRatio="none"></svg>
+        <div class="tip" id="tip"></div>
+      </div>
+      <div class="legend">
+        <span><i style="background:#0f766e"></i>当前断面在该条件下的全天拥堵概率</span>
+        <span><i style="background:#dc2626"></i>当前时段</span>
+        <span><i style="background:#cbd5e1"></i>50% 参考线</span>
+        <span style="margin-left:auto;color:#9ca3af">鼠标移到曲线上可查看该时段的具体数值</span>
+      </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 条件对比 -->
+  <section class="card" style="margin-top:20px;display:none">
+    <div class="card-head">
+      <h2>同样条件下，谁在影响概率</h2>
+      <span class="hint">其他条件保持不变，只改一个输入</span>
+    </div>
+    <div class="compare">
+      <div class="cmp">
+        <h3>换天气（同一断面 / 时段 / 日期类型）</h3>
+        <div id="cmpWeather"></div>
+        <div class="note" id="cmpWeatherNote"></div>
+      </div>
+      <div class="cmp">
+        <h3>换日期类型（同一断面 / 时段 / 天气）</h3>
+        <div id="cmpDay"></div>
+        <div class="note" id="cmpDayNote"></div>
+      </div>
+      <div class="cmp">
+        <h3>同一时刻最堵的 5 个断面</h3>
+        <div id="cmpTop"></div>
+        <div class="note" id="cmpTopNote"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 建议 -->
+  <section class="card" style="margin-top:20px;display:none">
+    <div class="card-head"><h2>处置建议</h2><span class="hint">按概率等级、天气强度、负荷率自动生成</span></div>
+    <div class="advice-grid">
+      <div class="advice-col">
+        <h3><span class="dot" style="background:#0f766e"></span>驾驶员出行建议</h3>
+        <ul id="adviceDriver"></ul>
+      </div>
+      <div class="advice-col">
+        <h3><span class="dot" style="background:#b45309"></span>交管部门管控建议</h3>
+        <ul id="adviceAuthority"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 数据与模型 -->
+  <div class="foot">
+    <section class="card">
+      <div class="card-head"><h2>数据说明</h2></div>
+      <div class="card-body">
+        <div class="src">
+          交通：高速公路主线断面检测器逐小时数据（86 个断面）<br>
+          天气：同期逐小时气象观测记录<br>
+          时间：2018-11 ~ 2020-05，清洗后 65.2 万条
+        </div>
+        <div class="kv" style="margin-top:12px"><span>拥堵定义</span><b id="mDef">--</b></div>
+        <div class="kv"><span>评估切分</span><b id="mSplit">--</b></div>
+        <div class="note" style="margin-top:10px">
+          管道（Portland, OR）真实数据，不是国内路网。方法可迁移，结论不可直接套用。
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>模型精度</h2><span class="hint">未来 1 小时</span></div>
+      <div class="card-body">
+        <div class="kv"><span>基准 A（时段/天气/日期/车道）</span><b id="mAu">--</b></div>
+        <div class="kv"><span>+ 断面画像 B（本页使用）</span><b id="mAb">--</b></div>
+        <div class="kv"><span>Brier（B 层）</span><b id="mBrier">--</b></div>
+        <div class="kv"><span>未来 1h 车速 R²（B 层）</span><b id="mSpeed">--</b></div>
+        <div class="note" style="margin-top:10px">
+          AUC 按时间外推评估：2018-11 ~ 2019-10 训练，2019-11 ~ 2020-01 测试，
+          不是随机划分。当前状态识别 AUC 可达 0.999，但它用到了上一小时速度，接近持续性判断，
+          所以这里只宣传"未来 1 小时"的 0.936 / 0.978。
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>算法对比</h2><span class="hint">同一批特征 · 同一时间切分</span></div>
+      <div class="card-body">
+        <div class="alg" id="algoTable"></div>
+        <div class="note" style="margin-top:10px">
+          最终采用随机森林：AUC 0.9785、Brier 0.0370，在 7 个数据集/任务上平均排名第一，
+          跨期和外部数据更稳。HGB 在域内 AUC 只高 0.0008、Brier/F1 略好，
+          但换到跨期或外部数据时波动更大；线性模型明显落后，
+          说明断面×时段×天气存在强非线性。详见下方「多数据集 · 模型稳健性」。
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 多数据集结果 -->
+  <section class="card" style="margin-top:20px" id="benchmarkCard">
+    <div class="card-head">
+      <h2>多数据集 · 模型稳健性</h2>
+      <span class="hint">切换数据集，查看同一套模型的真实结果</span>
+    </div>
+    <div class="card-body">
+      <div class="tabs" id="dsTabs"></div>
+      <div class="bench-meta" id="dsMeta"></div>
+      <div class="bench" id="dsTable"></div>
+      <div class="note" id="dsNote" style="margin-top:10px"></div>
+    </div>
+
+    <div id="horizonBlock">
+    <div class="card-head" style="border-top:1px solid var(--line)">
+      <h2>长 horizon：模型能看多远</h2>
+      <div class="tabs small" id="foldTabs"></div>
+    </div>
+    <div class="chart" style="padding:8px 20px 0">
+      <svg id="horizonChart" viewBox="0 0 720 220" preserveAspectRatio="none"></svg>
+    </div>
+    <div class="legend" id="horizonLegend"></div>
+    <div class="card-body" style="padding-top:0">
+      <div class="note" id="horizonNote"></div>
+    </div>
+    </div>
+  </section>
+</div>
+
+<script src="prediction_data.js?v=20261205rf"></script>
+<script src="benchmark_data.js?v=20261205rf"></script>
+<script>
+const D = window.TRAFFIC;
+const M = D.meta;
+const ST = D.stations;
+const ORDER = D.order;
+const WLABEL = {Clear:'晴', Cloudy:'多云', LightRain:'小雨', HeavyRain:'大雨', LightSnow:'小雪', HeavySnow:'大雪'};
+const DLABEL = {workday:'工作日', weekend:'周末', holiday:'节假日'};
+
+const state = {sid: ORDER[0], hour: 17, wx: 'Clear', day: 'workday'};
+const $ = id => document.getElementById(id);
+
+const station = (sid = state.sid) => ST[sid];
+const row = (h = state.hour, sid = state.sid, day = state.day, wx = state.wx) =>
+  ST[sid].grid[day][wx][h] || [0, 0, 0, 0];
+const cellN = (h = state.hour, sid = state.sid, day = state.day, wx = state.wx) =>
+  (ST[sid].cnt?.[day]?.[wx]?.[h]) || 0;
+
+/* ---------- 控件 ---------- */
+function buildControls(){
+  let html = '', lastLine = '';
+  ORDER.forEach(sid => {
+    const st = ST[sid];
+    const line = `${st.line} · ${st.dir}`;
+    if (line !== lastLine){
+      if (lastLine) html += '</optgroup>';
+      html += `<optgroup label="${line}">`;
+      lastLine = line;
+    }
+    html += `<option value="${sid}" ${sid===state.sid?'selected':''}>${sid} · ${st.lanes} 车道 · 均速 ${st.baseSpeed}</option>`;
+  });
+  html += '</optgroup>';
+  $('station').innerHTML = html;
+
+  $('weather').innerHTML = M.weathers.map(w =>
+    `<button data-w="${w}" class="${w===state.wx?'on':''}">${WLABEL[w]||w}</button>`).join('');
+  $('dayType').innerHTML = M.dayTypes.map(d =>
+    `<button data-d="${d}" class="${d===state.day?'on':''}">${DLABEL[d]||d}</button>`).join('');
+
+  $('station').onchange = e => { state.sid = e.target.value; render(); };
+  $('weather').onclick = e => { const b = e.target.closest('button'); if(!b) return;
+    state.wx = b.dataset.w; buildControls(); render(); };
+  $('dayType').onclick = e => { const b = e.target.closest('button'); if(!b) return;
+    state.day = b.dataset.d; buildControls(); render(); };
+  $('hour').oninput = e => { state.hour = +e.target.value; render(); };
+}
+
+/* ---------- 等级 ---------- */
+function levelOf(p){
+  if (p < 10) return {t:'畅通', c:'#059669', bg:'#d1fae5', d:'车流稳定，基本无排队，按限速正常通行。'};
+  if (p < 25) return {t:'基本畅通', c:'#0f766e', bg:'#ccfbf1', d:'局部缓行，整体通行正常，注意保持车距。'};
+  if (p < 45) return {t:'轻度拥堵', c:'#d97706', bg:'#fef3c7', d:'可能出现排队，预计延误 5~15 分钟，建议提前出发。'};
+  if (p < 65) return {t:'中度拥堵', c:'#ea580c', bg:'#ffedd5', d:'多路段明显排队，预计延误 15~40 分钟，建议错峰或绕行。'};
+  return {t:'严重拥堵', c:'#dc2626', bg:'#fee2e2', d:'大范围拥堵，预计延误 40 分钟以上，建议改走地面道路。'};
+}
+
+/* ---------- 建议 ---------- */
+function advice(p, speed, sat, lv){
+  const w = state.wx, h = state.hour, d = state.day;
+  const st = station();
+  const peak = (h>=7 && h<=9) || (h>=15 && h<=18);
+  const wet = (w==='LightRain'||w==='HeavyRain');
+  const snow = (w==='LightSnow'||w==='HeavySnow');
+  const heavy = (w==='HeavyRain'||w==='HeavySnow');
+  const drv = [], auth = [];
+
+  if (p >= 65){
+    drv.push(`建议改乘公交/轨道，或避开 ${h}:00 前后 1 小时再走这段。`);
+    drv.push('如已在高速上，就近驶离主线，改走平行地面道路。');
+    auth.push(`${state.sid}（${st.line}${st.dir}）设分流点，必要时开放应急车道。`);
+    auth.push('清障车在该断面两端待命，快速处置占道车辆。');
+  } else if (p >= 45){
+    drv.push('建议错峰出行，或预留 20~40 分钟额外时间。');
+    auth.push(`增派警力到 ${state.sid} 附近的匝道与瓶颈点。`);
+    auth.push('实施匝道控流，通过 VMS 与导航平台发布绕行信息。');
+  } else if (p >= 25){
+    drv.push('预计出现短时排队，建议提前 10~20 分钟出发。');
+    auth.push(`关注 ${state.sid} 的排队长度，提前发布拥堵预警。`);
+  } else {
+    drv.push('路况良好，按限速正常通行即可。');
+    auth.push('保持常规监控，可利用低峰安排养护作业。');
+  }
+
+  if (heavy){
+    drv.push(snow ? '大雪：路面结冰打滑，速度降到限速 60% 以下，车距加倍。'
+                  : '大雨：能见度与附着力下降，降速并开启近光灯、雾灯。');
+    auth.push(`${WLABEL[w]}：启用可变限速，必要时限制重车与危化品车上路。`);
+  } else if (wet || snow){
+    drv.push('路面湿滑，适当降速，加长车距，避免急刹。');
+    auth.push('发布降雨（雪）提示，重点路段加密巡查。');
+  }
+
+  if (peak) {
+    drv.push(`当前处于${h<12?'早':'晚'}高峰，尽量避开 7-9 点 / 15-18 点。`);
+    auth.push('高峰时段优化信号配时，优先保障主线通行。');
+  }
+  if (d === 'weekend') drv.push('周末高峰更平缓，中午到下午车流集中，建议避开 12-16 点。');
+  if (d === 'holiday') drv.push('节假日总量不低但峰值分散，出发前看一眼实时路况即可。');
+  if (sat >= 80) auth.push(`每车道负荷已达常态高峰负荷的 ${sat.toFixed(0)}%，属饱和运行，应启动需求管理。`);
+  if (speed < 50) auth.push('平均车速偏低，排查是否有事故、施工或抛撒物占道。');
+  if (lv.t === '畅通' && !peak && w === 'Clear') auth.push('可安排在此时段进行道路养护与设施检查。');
+
+  const clean = arr => arr.filter(t => t).slice(0, 4);
+  return {drv: clean(drv), auth: clean(auth)};
+}
+
+/* ---------- 24 小时曲线 ---------- */
+function drawCurve(){
+  const W = 720, H = 170, PL = 34, PR = 12, PT = 12, PB = 26;
+  const values = Array.from({length:24}, (_,h) => row(h)[3]);
+  const x = h => PL + (W-PL-PR) * h/23;
+  const y = v => PT + (H-PT-PB) * (1 - v/100);
+  const pts = values.map((v,h) => `${x(h).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  const area = `${PL},${y(0)} ${pts} ${x(23)},${y(0)}`;
+  const cur = values[state.hour];
+  let ticks = '';
+  for (let h=0; h<24; h+=3)
+    ticks += `<text class="axis" x="${x(h)}" y="${H-8}" text-anchor="middle">${h}:00</text>`;
+  let lines = '';
+  [0,50,100].forEach(v => lines +=
+    `<line x1="${PL}" x2="${W-PR}" y1="${y(v)}" y2="${y(v)}" stroke="#eef1f4" stroke-width="1"/>
+     <text class="axis" x="${PL-6}" y="${y(v)+3}" text-anchor="end">${v}%</text>`);
+
+  $('curve').innerHTML = `
+    <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0f766e" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#0f766e" stop-opacity="0"/>
+    </linearGradient></defs>
+    ${lines}
+    <polygon points="${area}" fill="url(#g)"/>
+    <polyline points="${pts}" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linejoin="round"/>
+    <line x1="${x(state.hour)}" x2="${x(state.hour)}" y1="${PT}" y2="${H-PB}" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <circle cx="${x(state.hour)}" cy="${y(cur)}" r="5" fill="#fff" stroke="#dc2626" stroke-width="2.5"/>
+    ${ticks}
+    <g id="hvG" opacity="0">
+      <line id="hvLine" y1="${PT}" y2="${H-PB}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3"/>
+      <circle id="hvDot" r="4.5" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+    </g>`;
+
+  bindHover(W, PL, PR, x, y);
+}
+
+/* ---------- 鼠标跟随 ---------- */
+function bindHover(W, PL, PR, x, y){
+  const svg = $('curve'), tip = $('tip');
+  const hg = $('hvG'), hl = $('hvLine'), hd = $('hvDot');
+
+  function hourAt(e){
+    const r = svg.getBoundingClientRect();
+    const vx = (e.clientX - r.left) / r.width * W;
+    return Math.max(0, Math.min(23, Math.round((vx - PL) / ((W - PL - PR) / 23))));
+  }
+
+  function move(e){
+    const h = hourAt(e);
+    const [fpl, speed, occ, p] = row(h);
+    const lv = levelOf(p);
+    const st = station();
+    const n = cellN(h);
+
+    hg.setAttribute('opacity', '1');
+    hl.setAttribute('x1', x(h)); hl.setAttribute('x2', x(h));
+    hd.setAttribute('cx', x(h)); hd.setAttribute('cy', y(p));
+
+    tip.innerHTML =
+      `<div class="t">${String(h).padStart(2,'0')}:00 · ${lv.t}</div>
+       <div class="r"><span>拥堵概率</span><b>${p.toFixed(1)}%</b></div>
+       <div class="r"><span>平均车速</span><b>${speed.toFixed(1)} km/h</b></div>
+       <div class="r"><span>每车道流量</span><b>${Math.round(fpl)} 辆/h</b></div>
+       <div class="r"><span>断面总流量</span><b>${Math.round(fpl*st.lanes)} 辆/h</b></div>
+       <div class="r"><span>占有率</span><b>${occ.toFixed(1)}%</b></div>
+       <div class="r"><span>实测样本</span><b>${n ? n + ' 条' : '无'}</b></div>
+       ${n ? '' : '<div class="w">⚠ 该组合无实测样本，为外推值</div>'}`;
+    tip.classList.add('on');
+
+    const box = svg.parentElement.getBoundingClientRect();
+    const left = e.clientX - box.left;
+    const tw = tip.offsetWidth;
+    tip.style.left = Math.max(0, Math.min(box.width - tw, left - tw / 2)) + 'px';
+    tip.style.top = Math.max(0, e.clientY - box.top - tip.offsetHeight - 12) + 'px';
+  }
+
+  function leave(){
+    hg.setAttribute('opacity', '0');
+    tip.classList.remove('on');
+  }
+
+  svg.onpointermove = move;
+  svg.onpointerleave = leave;
+}
+
+/* ---------- 对比面板 ---------- */
+function bars(items){
+  const max = Math.max(1, ...items.map(i => i.value));
+  return items.map(i =>
+    `<div class="row ${i.on?'on':''} ${i.sid?'click':''}" ${i.sid?`data-sid="${i.sid}"`:''}>
+       <span class="lb">${i.label}</span>
+       <span class="track"><i style="width:${(i.value/max*100).toFixed(1)}%"></i></span>
+       <span class="val">${i.value.toFixed(1)}%</span>
+     </div>`).join('');
+}
+
+function drawCompare(p){
+  const h = state.hour, sid = state.sid;
+
+  const wItems = M.weathers.map(w => ({
+    label: WLABEL[w],
+    value: row(h, sid, state.day, w)[3],
+    on: w === state.wx,
+  }));
+  $('cmpWeather').innerHTML = bars(wItems);
+  const curW = wItems.find(i => i.on).value;
+  const snowItem = wItems.find(i => i.label === '大雪');
+  $('cmpWeatherNote').textContent =
+    `当前${WLABEL[state.wx]} ${curW.toFixed(1)}%；大雪 ${snowItem.value.toFixed(1)}%，` +
+    `${snowItem.value >= curW ? '高' : '低'} ${Math.abs(snowItem.value-curW).toFixed(1)} 个百分点。`;
+
+  const dItems = M.dayTypes.map(d => ({
+    label: DLABEL[d],
+    value: row(h, sid, d, state.wx)[3],
+    on: d === state.day,
+  }));
+  $('cmpDay').innerHTML = bars(dItems);
+  const curD = dItems.find(i => i.on).value;
+  const worst = dItems.reduce((a,b) => b.value > a.value ? b : a);
+  $('cmpDayNote').textContent =
+    `当前${DLABEL[state.day]} ${curD.toFixed(1)}%；这一天最堵的是${worst.label} ${worst.value.toFixed(1)}%。` +
+    `工作日高峰集中，周末峰值更晚、更平。`;
+
+  const top = ORDER.map(s => ({sid: s, value: row(h, s, state.day, state.wx)[3]}))
+    .sort((a,b) => b.value - a.value).slice(0, 5)
+    .map(i => ({label: `${i.sid} ${ST[i.sid].dir}`,
+                value: i.value, on: i.sid === sid, sid: i.sid}));
+  $('cmpTop').innerHTML = bars(top);
+  $('cmpTop').onclick = e => {
+    const r = e.target.closest('.row.click');
+    if (!r) return;
+    state.sid = r.dataset.sid;
+    buildControls();
+    render();
+  };
+  $('cmpTopNote').textContent =
+    `${String(h).padStart(2,'0')}:00 · ${WLABEL[state.wx]} · ${DLABEL[state.day]}，` +
+    `全路网概率最高的 5 个断面。点击可切到该断面。`;
+}
+
+/* ---------- 渲染 ---------- */
+function render(){
+  const st = station();
+  const [fpl, speed, occ, p] = row();
+  const lv = levelOf(p);
+  const total = fpl * st.lanes;
+  const sat = fpl / 1271 * 100;
+
+  $('hourOut').textContent = String(state.hour).padStart(2,'0') + ':00';
+  $('prob').innerHTML = `${p.toFixed(1)}<small>%</small>`;
+  $('ring').style.setProperty('--p', p.toFixed(1));
+  $('ring').style.setProperty('--g', lv.c);
+  $('badge').textContent = `拥堵概率 ${p.toFixed(0)}%`;
+  $('badge').style.background = lv.bg;
+  $('badge').style.color = lv.c;
+  $('level').textContent = lv.t;
+  $('level').style.color = lv.c;
+  $('levelDesc').textContent = lv.d;
+
+  $('flow').innerHTML = `${Math.round(total)}<em>辆/h</em>`;
+  $('flowNote').textContent = `${st.lanes} 车道合计`;
+  $('load').innerHTML = `${Math.round(fpl)}<em>辆/h/道</em>`;
+  $('loadNote').textContent = `负荷率 ${sat.toFixed(0)}%`;
+  $('speed').innerHTML = `${speed.toFixed(1)}<em>km/h</em>`;
+  $('speedNote').textContent = `该断面常态均速 ${st.baseSpeed}`;
+  $('occ').innerHTML = `${occ.toFixed(1)}<em>%</em>`;
+  $('occNote').textContent = occ > 30 ? '占有率偏高，接近饱和' : '占有率正常';
+
+  $('sampleHint').textContent = `${st.n.toLocaleString()} 条历史记录`;
+
+  $('stinfo').innerHTML = `
+    <div><div class="k">干线 / 方向</div><div class="v" style="font-size:12.5px">${st.line} ${st.dir}</div></div>
+    <div><div class="k">车道数</div><div class="v">${st.lanes}</div></div>
+    <div><div class="k">历史拥堵率</div><div class="v">${st.congRate}%</div></div>
+    <div><div class="k">全天高峰</div><div class="v">${st.peakHour}:00</div></div>`;
+
+  $('stHint').textContent =
+    `线圈编号 ${st.station_id}；常态均速 ${st.baseSpeed} km/h，常态流量 ${st.baseFlow.toLocaleString()} 辆/h。` +
+    `雨雪概率敏感度 ${st.wxSensitivity > 0 ? '+' : ''}${st.wxSensitivity} 个百分点。`;
+
+  const warn = $('dataWarn');
+  const n = cellN();
+  const rush = (state.hour>=7 && state.hour<=9) || (state.hour>=15 && state.hour<=18);
+  if (n === 0){
+    warn.textContent = '⚠ 该断面在这个时段 / 天气组合下没有实测样本，数值是模型外推，仅供参考。';
+    warn.style.color = '#dc2626';
+  } else if (n < 50){
+    warn.textContent = `⚠ 该组合只有 ${n} 条实测样本，估计误差偏大。`;
+    warn.style.color = '#d97706';
+  } else if (p >= 65 && rush){
+    warn.textContent = `该断面在高峰时段历史拥堵率 ${st.congRate}%，属于易堵断面。`;
+    warn.style.color = '#dc2626';
+  } else if (st.congRate >= 15){
+    warn.textContent = `该断面整体偏堵（历史拥堵率 ${st.congRate}%），平峰也可能出现排队。`;
+    warn.style.color = '#d97706';
+  } else {
+    warn.textContent = '';
+  }
+
+  const a = advice(p, speed, sat, lv);
+  $('adviceDriver').innerHTML = a.drv.map(t => `<li>${t}</li>`).join('');
+  $('adviceAuthority').innerHTML = a.auth.map(t => `<li>${t}</li>`).join('');
+
+  drawCurve();
+  drawCompare(p);
+}
+
+/* ---------- 元信息 ---------- */
+function renderMeta(){
+  $('srcPill').textContent = `${M.stationCount} 个断面 · 随机森林`;
+  $('mDef').textContent = `车速 < ${M.threshold} km/h`;
+  const sp = M.split;
+  $('mSplit').textContent = `${sp.trainEnd.slice(0,7)} 前训练 / 之后测试`;
+
+  const A = M.models['A 基准'].forecast.auc;
+  const B = M.models['B 断面画像'].forecast.auc;
+  $('mAu').textContent = `AUC ${A.toFixed(3)}`;
+  $('mAb').textContent = `AUC ${B.toFixed(3)}`;
+  $('mBrier').textContent = M.models['B 断面画像'].forecast.brier.toFixed(4);
+  $('mSpeed').textContent = M.models['B 断面画像'].speed.speedNextR2.toFixed(3);
+
+  const cls = M.algo.classification;
+  const rows = Object.entries(cls)
+    .filter(([k]) => k !== '常数基准（全预测多数类）')
+    .sort((a,b) => b[1].auc - a[1].auc);
+  const adopted = '随机森林（Bagging）';
+  $('algoTable').innerHTML =
+    `<div class="row head"><span>算法</span><b>AUC</b><b>Brier</b><b>耗时</b></div>` +
+    rows.map(([name, v]) =>
+      `<div class="row ${name===adopted?'best':''}">
+         <span>${name.replace('（梯度提升树）','')}${name===adopted?' · 采用':''}</span>
+         <b>${v.auc.toFixed(4)}</b><b>${v.brier.toFixed(4)}</b><b>${v.seconds.toFixed(1)}s</b>
+       </div>`).join('');
+}
+
+/* ---------- 多数据集结果 ---------- */
+const B = window.BENCHMARK || {datasets: [], folds: []};
+let dsIdx = 0, foldIdx = 0;
+
+function taskBadge(d){
+  const cls = d.taskKey === 'forecast' ? 'task-forecast'
+            : d.taskKey === 'nowcast' ? 'task-nowcast' : 'task-proxy';
+  return `<span class="task-badge ${cls}">${d.taskLabel}</span>`;
+}
+const pct = x => (x * 100).toFixed(1) + '%';
+
+function buildDatasetSelect(){
+  if (!B.datasets.length || !$('dataset')) return;
+  const sel = $('dataset');
+  sel.innerHTML = B.datasets.map((d, i) =>
+    `<option value="${i}">${d.name}</option>`).join('');
+  sel.value = dsIdx;
+  sel.onchange = () => { dsIdx = +sel.value; renderBenchmark(); };
+}
+
+function renderDsTabs(){
+  $('dsTabs').innerHTML = B.datasets.map((d, i) =>
+    `<button class="${i === dsIdx ? 'on' : ''}" data-i="${i}">${d.name}</button>`).join('');
+  $('dsTabs').onclick = e => {
+    const b = e.target.closest('button');
+    if (!b || !$('dsTabs').contains(b)) return;
+    dsIdx = +b.dataset.i;
+    renderBenchmark();
+  };
+}
+
+function renderDatasetSummary(){
+  if (!B.datasets.length) return;
+  const d = B.datasets[dsIdx], best = d.models[0];
+  const isPortland = d.name.includes('波特兰');
+  if ($('stationOnly')) $('stationOnly').style.display = isPortland ? '' : 'none';
+  if ($('stationResult')) $('stationResult').style.display = isPortland ? '' : 'none';
+  if ($('dsResult')) $('dsResult').style.display = isPortland ? 'none' : '';
+  if (isPortland) render();
+  if ($('dsInfo')) $('dsInfo').innerHTML = `
+    <div><div class="k">任务类型</div><div class="v" style="font-size:12.5px">${d.taskLabel}</div></div>
+    <div><div class="k">训练 / 测试</div><div class="v" style="font-size:12.5px">${d.meta.train.toLocaleString()} / ${d.meta.test.toLocaleString()}</div></div>
+    <div><div class="k">特征数</div><div class="v">${d.meta.features}</div></div>
+    <div><div class="k">测试拥堵率</div><div class="v">${pct(d.meta.testCongestion)}</div></div>`;
+  if ($('dsHint')) $('dsHint').textContent = d.note;
+
+  const aucPct = (best.auc * 100).toFixed(1);
+  if ($('dsBestAuc')) $('dsBestAuc').innerHTML = `${aucPct}<small>%</small>`;
+  if ($('dsRing')) {
+    $('dsRing').style.setProperty('--p', aucPct);
+    $('dsRing').style.setProperty('--g',
+      best.auc >= 0.95 ? '#0f766e' : best.auc >= 0.90 ? '#d97706' : '#64748b');
+  }
+  if ($('dsBestModel')) $('dsBestModel').textContent = best.name;
+  if ($('dsBestDesc')) $('dsBestDesc').textContent = `AUC ${best.auc.toFixed(4)} · ${d.taskLabel}`;
+
+  const badge = $('dsTaskBadge');
+  if (badge) {
+    const colors = d.taskKey === 'forecast' ? ['#ccfbf1', '#0f766e']
+                 : d.taskKey === 'nowcast' ? ['#fef3c7', '#b45309'] : ['#e5e7eb', '#4b5563'];
+    badge.textContent = d.taskKey === 'forecast' ? '真预测'
+                      : d.taskKey === 'nowcast' ? '当前状态识别' : '代理任务';
+    badge.style.background = colors[0];
+    badge.style.color = colors[1];
+  }
+  if ($('dsWarn')) $('dsWarn').textContent = d.taskKey === 'forecast'
+    ? '这是未来 1 小时预测，AUC/PR-AUC 可以当作预测能力。'
+    : '这不是未来预测，AUC 只能说明当前状态识别/代理任务的能力。';
+
+  if ($('dsPr')) $('dsPr').textContent = best.prAuc.toFixed(4);
+  if ($('dsBrier')) $('dsBrier').textContent = best.brier.toFixed(4);
+  if ($('dsF1')) $('dsF1').textContent = best.f1.toFixed(3);
+  if ($('dsN')) $('dsN').innerHTML = `${d.meta.test.toLocaleString()}<em>条</em>`;
+  if ($('horizonBlock')) $('horizonBlock').style.display = isPortland ? '' : 'none';
+  if ($('sampleHint')) $('sampleHint').textContent = `${d.meta.test.toLocaleString()} 条测试`;
+}
+
+function renderBenchmark(){
+  if (!B.datasets.length) return;
+  const d = B.datasets[dsIdx];
+  renderDsTabs();
+  if ($('dataset')) $('dataset').value = dsIdx;
+  $('dsMeta').innerHTML = `${taskBadge(d)}
+    <span>训练 <b>${d.meta.train.toLocaleString()}</b> 条</span>
+    <span>测试 <b>${d.meta.test.toLocaleString()}</b> 条</span>
+    <span>特征 <b>${d.meta.features}</b> 个</span>
+    <span>测试拥堵率 <b>${pct(d.meta.testCongestion)}</b></span>`;
+  const rows = d.models.map((m, i) => `
+    <div class="row ${i === 0 ? 'best' : ''}">
+      <span>${i + 1}</span><span>${m.name}</span>
+      <b>${m.auc.toFixed(4)}</b><b>${m.prAuc.toFixed(4)}</b>
+      <b>${m.brier.toFixed(4)}</b><b>${m.f1.toFixed(3)}</b>
+    </div>`).join('');
+  $('dsTable').innerHTML =
+    `<div class="row head"><span>#</span><span>模型</span><b>AUC</b><b>PR-AUC</b><b>Brier</b><b>F1</b></div>` + rows;
+  const best = d.models[0];
+  const warn = d.taskKey === 'forecast'
+    ? '这是未来 1 小时预测。'
+    : '这不是未来预测，不能把 AUC 当作预测能力。';
+  $('dsNote').innerHTML = `${d.note} 本数据集 AUC 最高：<b>${best.name}</b>（${best.auc.toFixed(4)}）。${warn}`;
+  renderDatasetSummary();
+}
+
+function renderFoldTabs(){
+  if (!B.folds.length) return;
+  $('foldTabs').innerHTML = B.folds.map((f, i) =>
+    `<button class="${i === foldIdx ? 'on' : ''}" data-i="${i}">${f.name}</button>`).join('');
+  $('foldTabs').onclick = e => {
+    const b = e.target.closest('button');
+    if (!b || !$('foldTabs').contains(b)) return;
+    foldIdx = +b.dataset.i;
+    renderFoldTabs();
+    drawHorizon();
+  };
+}
+
+function drawHorizon(){
+  if (!B.folds.length) return;
+  const f = B.folds[foldIdx], svg = $('horizonChart');
+  const W = 720, H = 220, PL = 42, PR = 18, PT = 18, PB = 32;
+  const xs = [1, 3, 6, 12];
+  const X = i => PL + (W - PL - PR) * i / (xs.length - 1);
+  const Y = v => PT + (H - PT - PB) * (1 - (v - 0.5) / 0.5);
+  const series = [
+    {k: 'RF', c: '#0f766e', w: 2.6},
+    {k: 'HGB', c: '#d97706', w: 2.2},
+    {k: 'persistence', c: '#94a3b8', w: 2, dash: '5 5'},
+  ];
+  let grid = '';
+  [0.5, 0.6, 0.7, 0.8, 0.9, 1.0].forEach(v => {
+    grid += `<line x1="${PL}" x2="${W - PR}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eef1f4"/>`
+          + `<text class="axis" x="${PL - 7}" y="${Y(v) + 3}" text-anchor="end">${v.toFixed(1)}</text>`;
+  });
+  let xlab = '';
+  xs.forEach((h, i) => {
+    xlab += `<text class="axis" x="${X(i)}" y="${H - 10}" text-anchor="middle">${h} 小时</text>`;
+  });
+  let paths = '', dots = '', labels = '';
+  series.forEach(s => {
+    const pts = f.horizons.map((d, i) => `${X(i)},${Y(d[s.k])}`).join(' ');
+    paths += `<polyline points="${pts}" fill="none" stroke="${s.c}" stroke-width="${s.w}"`
+           + `${s.dash ? ` stroke-dasharray="${s.dash}"` : ''} stroke-linejoin="round"/>`;
+    f.horizons.forEach((d, i) => {
+      dots += `<circle cx="${X(i)}" cy="${Y(d[s.k])}" r="4" fill="#fff" stroke="${s.c}" stroke-width="2"/>`;
+      labels += `<text class="axis" x="${X(i)}" y="${Y(d[s.k]) - 9}" text-anchor="middle"`
+              + ` fill="${s.c}" font-weight="700">${d[s.k].toFixed(2)}</text>`;
+    });
+  });
+  svg.innerHTML = grid + xlab + paths + dots + labels;
+  $('horizonLegend').innerHTML =
+    `<span><i style="background:#0f766e"></i>随机森林</span>`
+    + `<span><i style="background:#d97706"></i>直方图梯度提升</span>`
+    + `<span><i style="background:#94a3b8"></i>持续性基线（上一小时速度）</span>`
+    + `<span style="margin-left:auto;color:#9ca3af">${f.meta.trainRows.toLocaleString()} 条训练 / `
+    + `${f.meta.testRows.toLocaleString()} 条测试</span>`;
+  const h1 = f.horizons[0], h12 = f.horizons[f.horizons.length - 1];
+  $('horizonNote').innerHTML =
+    `1 小时：RF ${h1.RF.toFixed(3)}，HGB ${h1.HGB.toFixed(3)}，持续性 ${h1.persistence.toFixed(3)}；`
+    + `12 小时：RF ${h12.RF.toFixed(3)}，HGB ${h12.HGB.toFixed(3)}，持续性 ${h12.persistence.toFixed(3)}。`
+    + ` 1→3 小时下降最快，6–12 小时进入平台；12 小时持续性基线接近随机（0.55），`
+    + `模型仍有 0.95 左右，靠的是日周期和断面画像。`;
+}
+
+buildControls();
+renderMeta();
+render();
+buildDatasetSelect();
+renderBenchmark();
+renderFoldTabs();
+drawHorizon();
+</script>
+</body>
+</html>

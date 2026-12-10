@@ -1,0 +1,21 @@
+{
+  "feishu": {
+    "enabled": false,
+    "webhook": "",
+    "secret": ""
+  },
+  "wecom": {
+    "enabled": false,
+    "webhook": ""
+  },
+  "events": {
+    "newTask": true,
+    "incident": true,
+    "dispatch": true,
+    "device": true,
+    "overdue": true,
+    "done": true,
+    "summary": true
+  },
+  "minPriority": 3
+}
